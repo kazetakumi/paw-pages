@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paw Pages v3 — Memo</title>
+<style>
+  .memo { --ink:#1c1d1f; --muted:#5f6368; --line:#e4e2dd; --bg:#fbfaf7; --accent:#b4532a; }
+  .memo { margin:0; background:var(--bg); color:var(--ink);
+    font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    display:grid; grid-template-columns:220px minmax(0,70ch); gap:64px;
+    padding:64px 32px; justify-content:center; }
+  .memo nav { position:sticky; top:64px; align-self:start; font-size:14px; }
+  .memo nav p { margin:0 0 12px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; font-size:12px; }
+  .memo nav a { display:block; padding:6px 0; color:var(--muted); text-decoration:none; }
+  .memo nav a:hover { color:var(--accent); }
+  .memo h1 { font-size:34px; line-height:1.2; margin:0 0 8px; letter-spacing:-.01em; }
+  .memo .meta { color:var(--muted); font-size:14px; margin:0 0 40px; }
+  .memo h2 { font-size:20px; margin:48px 0 12px; padding-top:16px; border-top:1px solid var(--line); }
+  .memo .lead { font-size:21px; line-height:1.5; border-left:3px solid var(--accent); padding-left:18px; margin:0; }
+  .memo table { width:100%; border-collapse:collapse; font-size:15px; }
+  .memo th, .memo td { text-align:left; padding:10px 12px 10px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  .memo th { color:var(--muted); font-weight:600; font-size:13px; text-transform:uppercase; letter-spacing:.05em; }
+  .memo code { font-size:.9em; background:#f0eee8; padding:1px 5px; border-radius:4px; }
+  .memo ul { padding-left:20px; }
+  .memo li { margin:4px 0; }
+  @media (max-width:800px) { .memo { grid-template-columns:1fr; gap:24px; padding:32px 20px; } .memo nav { position:static; } }
+</style>
+</head>
+<body class="memo">
+<nav>
+  <p>Contents</p>
+  <a href="#what">What it is</a>
+  <a href="#who">Who it is for</a>
+  <a href="#not">What it is not</a>
+  <a href="#done">What done looks like</a>
+  <a href="#poc">Smallest version</a>
+  <a href="#features">Core features</a>
+  <a href="#open">Open questions</a>
+</nav>
+<main>
+  <h1>Paw Pages v3 — Memo</h1>
+  <p class="meta">Branch <code>v3.0.0</code> · 20 December 2026 · Step 1 of memo-to-launch</p>
+
+  <h2 id="what">What it is</h2>
+  <p class="lead">Paw Pages is where pet owners keep each pet's profile and its vaccination and deworming records.</p>
+
+  <h2 id="who">Who it is for</h2>
+  <p>The first user is the author: an owner with 3 cats. All four of these problems happen today:</p>
+  <ol>
+    <li>The owner forgets when the next vaccine or deworming is due.</li>
+    <li>The paper card gets lost or damaged.</li>
+    <li>The owner cannot find a record when a vet, a boarding place or a groomer asks.</li>
+    <li>The records of the 3 cats get mixed up.</li>
+  </ol>
+  <p>The product is for owners. Handlers are out of scope for now.</p>
+
+  <h2 id="not">What it is not</h2>
+  <ul>
+    <li>No public share page.</li>
+    <li>No chat or AI input.</li>
+    <li>No photo scan of the paper card.</li>
+    <li>No other records: no vet visits, weight, medicines or notes.</li>
+    <li>No shared accounts.</li>
+    <li>No handler or business use.</li>
+    <li>No vet or clinic access.</li>
+    <li>No notifications from Paw Pages. The phone calendar does the reminding.</li>
+  </ul>
+
+  <h2 id="done">What done looks like</h2>
+  <p>I open Paw Pages on my phone and see all 3 cats. Within 3 seconds I can tell what is due next and when. I add a vaccination or deworming in under 30 seconds. Every due date shows up in my phone calendar without my copying it.</p>
+
+  <h2 id="poc">Smallest version that proves it</h2>
+  <p>Sign in with the existing Supabase auth. Add 3 cats with a name and a photo. Log a vaccination or deworming with a date and a next-due date. See a home screen sorted by what is due next. Subscribe to one calendar feed link.</p>
+
+  <h2 id="features">Core features</h2>
+  <table>
+    <thead><tr><th>Feature</th><th>Solves</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Pet profiles</strong> — name, photo, breed, birth date.</td><td>Records mixed up (4)</td></tr>
+      <tr><td><strong>Log a record</strong> — kind (vaccination or deworming), date given, next due date, brand name. The brand field suggests names the owner used before.</td><td>Lost paper card (2)</td></tr>
+      <tr><td><strong>Home screen</strong> — all pets, sorted by what is due next. Overdue items are flagged.</td><td>Forgets what is due (1)</td></tr>
+      <tr><td><strong>Pet record page</strong> — full history, with vaccinations and dewormings shown apart.</td><td>Cannot find a record (3)</td></tr>
+      <tr><td><strong>Calendar</strong> — one feed subscription link, plus an "Add to calendar" button per due date.</td><td>Forgets what is due (1)</td></tr>
+      <tr><td><strong>Mark done</strong> — closes a due date when the next dose is logged.</td><td>Forgets what is due (1)</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="open">Open questions</h2>
+  <ul>
+    <li><strong>Data.</strong> The live Supabase project stays. The <code>kind</code> column goes in a new migration, <code>0014</code>, as a nullable column. Migrations <code>0001</code>–<code>0013</code> stay frozen.</li>
+    <li><strong>Brand suggestions.</strong> The suggestions come from the owner's own past records. A built-in list of common brands is not in scope.</li>
+    <li><strong>Stack.</strong> The stack changes from v2. The new stack is not chosen yet.</li>
+  </ul>
+</main>
+</body>
+</html>

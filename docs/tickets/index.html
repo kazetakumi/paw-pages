@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paw Pages v3 — Taskboard</title><style>
+.tk{--ink:#1c1d1f;--muted:#5f6368;--line:#e4e2dd;--bg:#fbfaf7;--accent:#b4532a;--card:#fff}
+.tk{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.tk a{color:var(--accent)}
+.tk code{font-size:.88em;background:#f0eee8;padding:1px 5px;border-radius:4px}
+
+.tk{padding:48px 32px;max-width:1400px;margin:0 auto}
+.tk h1{font-size:30px;margin:0 0 6px}.tk .meta{color:var(--muted);font-size:14px;margin:0 0 8px}
+.tk .bar{height:6px;background:var(--line);border-radius:3px;margin:16px 0 32px;overflow:hidden}.tk .bar i{display:block;height:100%;background:var(--accent)}
+.tk .cols{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.tk .col h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:0 0 12px}
+.tk .card{display:block;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin-bottom:10px;text-decoration:none;color:var(--ink)}
+.tk .card:hover{border-color:var(--accent)}.tk .card b{color:var(--muted);font-weight:600;margin-right:6px}
+.tk .card small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+.tk .doing{border-left:3px solid var(--accent)}.tk .done{opacity:.6}
+.tk details{margin-top:40px;color:var(--muted);font-size:14px}
+@media(max-width:900px){.tk .cols{grid-template-columns:1fr 1fr}}@media(max-width:560px){.tk .cols{grid-template-columns:1fr}}
+</style></head>
+<body class="tk"><h1>Paw Pages v3 — Taskboard</h1>
+<p class="meta">Branch <code>v3.0.0</code> · <a href="../memo.html">memo</a> · <a href="../spec.html">spec</a></p>
+<p class="meta" id="count"></p><div class="bar"><i id="fill"></i></div>
+<div class="cols" id="cols"></div>
+<details><summary>How to update</summary><p>Edit the <code>status</code> of a ticket in the <code>TICKETS</code> list in this file: <code>todo</code>, <code>doing</code> or <code>done</code>. A <code>todo</code> ticket shows as Ready when all its blockers are done, otherwise as Blocked.</p></details>
+<script>
+// status: todo | doing | done
+const TICKETS = [
+  {"id": "01", "title": "Clean branch and scaffold", "file": "01-clean-branch-and-scaffold.html", "blockedBy": [], "status": "todo"},
+  {"id": "02", "title": "Design: visual system and home screen", "file": "02-design-visual-system-and-home.html", "blockedBy": [], "status": "todo"},
+  {"id": "03", "title": "Sign in and sign out", "file": "03-sign-in-and-sign-out.html", "blockedBy": ["01"], "status": "todo"},
+  {"id": "04", "title": "Sign up and password reset", "file": "04-sign-up-and-password-reset.html", "blockedBy": ["03"], "status": "todo"},
+  {"id": "05", "title": "Add a pet and see it on home", "file": "05-add-a-pet.html", "blockedBy": ["02", "03"], "status": "todo"},
+  {"id": "06", "title": "Pet photo", "file": "06-pet-photo.html", "blockedBy": ["05"], "status": "todo"},
+  {"id": "07", "title": "Log a vaccination or deworming", "file": "07-log-a-record.html", "blockedBy": ["05"], "status": "todo"},
+  {"id": "08", "title": "Ledger on the home screen", "file": "08-ledger-on-home.html", "blockedBy": ["07"], "status": "todo"},
+  {"id": "09", "title": "Log the next one and mark done", "file": "09-log-the-next-one-and-mark-done.html", "blockedBy": ["07"], "status": "todo"},
+  {"id": "10", "title": "Edit and delete a record", "file": "10-edit-and-delete-a-record.html", "blockedBy": ["07"], "status": "todo"},
+  {"id": "11", "title": "Name suggestions", "file": "11-name-suggestions.html", "blockedBy": ["07"], "status": "todo"},
+  {"id": "12", "title": "Edit, archive and restore a pet", "file": "12-edit-archive-restore-pet.html", "blockedBy": ["08"], "status": "todo"},
+  {"id": "13", "title": "Calendar feed", "file": "13-calendar-feed.html", "blockedBy": ["07"], "status": "todo"},
+  {"id": "14", "title": "Add a single date to the calendar", "file": "14-add-single-date-to-calendar.html", "blockedBy": ["08", "13"], "status": "todo"},
+  {"id": "15", "title": "Deploy v3", "file": "15-deploy-v3.html", "blockedBy": ["04", "06", "09", "10", "11", "12", "13", "14"], "status": "todo"},
+];
+const byId = Object.fromEntries(TICKETS.map(t => [t.id, t]));
+const col = t => t.status === "done" ? "Done" : t.status === "doing" ? "In progress"
+  : t.blockedBy.every(b => byId[b].status === "done") ? "Ready" : "Blocked";
+const names = ["Ready", "Blocked", "In progress", "Done"];
+const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+document.getElementById("cols").innerHTML = names.map(n => {
+  const ts = TICKETS.filter(t => col(t) === n);
+  return `<section class="col"><h2>${n} · ${ts.length}</h2>` + ts.map(t => {
+    const open = t.blockedBy.filter(b => byId[b].status !== "done");
+    const sub = n === "Blocked" ? "Waiting on " + open.join(", ") : t.blockedBy.length ? "After " + t.blockedBy.join(", ") : "No blockers";
+    return `<a class="card ${t.status}" href="${t.file}"><b>${t.id}</b>${esc(t.title)}<small>${sub}</small></a>`;
+  }).join("") + `</section>`;
+}).join("");
+const done = TICKETS.filter(t => t.status === "done").length;
+document.getElementById("count").textContent = `${done} of ${TICKETS.length} done`;
+document.getElementById("fill").style.width = (100 * done / TICKETS.length) + "%";
+</script></body></html>
