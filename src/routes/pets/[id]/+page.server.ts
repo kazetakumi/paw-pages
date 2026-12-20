@@ -1,4 +1,4 @@
-import { error, type ServerLoad } from '@sveltejs/kit';
+import { error, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
 import { UUID } from '#lib/server/photos';
 import { age } from '#lib/age';
@@ -15,7 +15,7 @@ export const load: ServerLoad = async ({ locals, params }) => {
     if (!pet) return null;
     // dates are read as text so no time zone can shift them
     const entries = await tx`
-      select id, kind, title, happened_on::text as given, due_on::text as due, vet, note
+      select id, kind, title, happened_on::text as given, due_on::text as due, due_closed_at is not null as closed, vet, note
       from pawpages_entries where pet_id = ${pet.id}
       order by happened_on desc, created_at desc`;
     const due = await dueItems(tx, pet.id);
@@ -25,7 +25,7 @@ export const load: ServerLoad = async ({ locals, params }) => {
   const { pet, entries, due } = res;
   const rows = entries.map((e) => ({
     id: e.id as string, kind: e.kind as string | null, title: e.title as string, given: e.given as string,
-    due: e.due as string | null, vet: e.vet as string | null, note: e.note as string | null
+    due: e.due as string | null, closed: e.closed as boolean, vet: e.vet as string | null, note: e.note as string | null
   }));
   return {
     pet: {
@@ -38,4 +38,15 @@ export const load: ServerLoad = async ({ locals, params }) => {
     dewormings: rows.filter((r) => r.kind === 'deworming'),
     other: rows.filter((r) => r.kind === null)
   };
+};
+
+export const actions: Actions = {
+  done: async ({ request, locals, params }) => {
+    if (!UUID.test(params.id!)) error(404, 'Pet not found');
+    const id = String((await request.formData()).get('id') ?? '');
+    if (UUID.test(id)) await asHandler(locals.handler!.claims, (tx) => tx`
+      update pawpages_entries set due_closed_at = now()
+      where id = ${id} and pet_id = ${params.id!} and due_on is not null and due_closed_at is null`);
+    redirect(303, `/pets/${params.id}`);
+  }
 };
