@@ -18,7 +18,6 @@
     <div class="pp-record-name">{r.title}</div>
     <p>{label} {showDate(r.given)}{#if r.due}{' · '}{#if r.closed}Due {showDate(r.due)} · done{:else}Next due {showDate(r.due)}{/if}{/if}</p>
     {#if r.due && !r.closed && !pet.archived}
-      <a class="pp-btn" href="/records/{r.id}/event.ics" aria-label="Add {r.title} to calendar">Add to calendar</a>
       <form method="POST" action="?/done"><input type="hidden" name="id" value={r.id} /><button class="pp-btn" aria-label="Mark {r.title} done">Mark done</button></form>
     {/if}
     {#if r.kind}<a class="pp-btn" href="/records/{r.id}/edit" aria-label="Edit {r.title}">Edit</a>{/if}
