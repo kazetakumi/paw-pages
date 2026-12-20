@@ -28,7 +28,11 @@
       <div class="pp-pets">
         {#each data.pets as pet (pet.id)}
           <article class="pp-pet">
-            <span class="pp-photo {tint(pet.name)}" aria-hidden="true">{[...pet.name.trim()][0].toUpperCase()}</span>
+            {#if pet.photo}
+              <img class="pp-photo" src="/photos/{pet.id}?v={encodeURIComponent(pet.photo)}" alt="" loading="lazy" />
+            {:else}
+              <span class="pp-photo {tint(pet.name)}" aria-hidden="true">{[...pet.name.trim()][0].toUpperCase()}</span>
+            {/if}
             <div>
               <div class="pp-pet-name">{pet.name}</div>
               {#if pet.age}<div class="pp-pet-age">{pet.age}</div>{/if}
