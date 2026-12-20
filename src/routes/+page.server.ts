@@ -1,6 +1,16 @@
-import { asAnon } from '#lib/server/db';
+import { redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
+import { asHandler } from '#lib/server/db';
+import { signOut } from '#lib/server/session';
 
-export const load = async () => {
-  const [row] = await asAnon((tx) => tx`select current_user as role, now()::date::text as today`);
-  return { role: row.role as string, today: row.today as string };
+export const load: ServerLoad = async ({ locals }) => {
+  const handler = locals.handler!;
+  const [row] = await asHandler(handler.claims, (tx) => tx`select name from pawpages_handlers where id = ${handler.id}`);
+  return { name: row?.name as string | undefined };
+};
+
+export const actions: Actions = {
+  signOut: async ({ cookies }) => {
+    await signOut(cookies);
+    redirect(303, '/sign-in');
+  }
 };
