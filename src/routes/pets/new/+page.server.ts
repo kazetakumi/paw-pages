@@ -1,6 +1,6 @@
 import { fail, redirect, type Actions } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
-import { len, realDate } from '#lib/date';
+import { readPet } from '#lib/server/pet';
 import { accessToken } from '#lib/server/session';
 import { deletePhoto, readPhoto, uploadPhoto } from '#lib/server/photos';
 
@@ -12,22 +12,8 @@ export const actions: Actions = {
   default: async ({ request, locals, cookies }) => {
     const handler = locals.handler!;
     const f = await request.formData();
-    const s = (k: string) => String(f.get(k) ?? '').trim();
-    const values = { name: s('name'), species: s('species'), breed: s('breed'), sex: s('sex'), dob: s('dob'), approx: f.get('approx') === 'on' };
-
     const [{ today }] = await asHandler(handler.claims, (tx) => tx`select current_date::text as today`);
-
-    const errors: Record<string, string> = {};
-    if (!values.name) errors.name = 'Enter a name.';
-    else if (len(values.name) > 60) errors.name = 'Use 60 characters or fewer.';
-    if (!values.species) errors.species = 'Enter a species.';
-    else if (len(values.species) > 40) errors.species = 'Use 40 characters or fewer.';
-    if (len(values.breed) > 60) errors.breed = 'Use 60 characters or fewer.';
-    if (values.sex && values.sex !== 'male' && values.sex !== 'female') errors.sex = 'Choose male, female or leave it empty.';
-    if (values.dob) {
-      if (!realDate(values.dob)) errors.dob = 'Enter a real date.';
-      else if (values.dob > today) errors.dob = 'Date of birth cannot be in the future.';
-    } else if (values.approx) errors.dob = 'Enter a date of birth, or clear "approximate".';
+    const { values, errors } = readPet(f, today);
     const photo = await readPhoto(f.get('photo'));
     if (photo && 'error' in photo) errors.photo = photo.error;
     if (Object.keys(errors).length) return fail(400, { values, errors });

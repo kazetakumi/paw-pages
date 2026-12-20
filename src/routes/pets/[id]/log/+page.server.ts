@@ -6,7 +6,7 @@ import { readRecord, suggestionsFor } from '#lib/server/record';
 
 const petOf = (claims: { sub: string }, id: string) =>
   asHandler(claims, async (tx) => {
-    const [pet] = await tx`select id, name, current_date::text as today from pawpages_pets where id = ${id}`;
+    const [pet] = await tx`select id, name, current_date::text as today from pawpages_pets where id = ${id} and archived_at is null`;
     return pet as { id: string; name: string; today: string } | undefined;
   });
 

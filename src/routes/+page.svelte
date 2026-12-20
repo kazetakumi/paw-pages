@@ -17,8 +17,8 @@
 
 <div class="pp-status">
   {#if data.pets.length === 0}
-    <h1>Welcome, {data.name}.</h1>
-    <p>No pets yet.</p>
+    <h1>{data.archived ? `Hello, ${data.name}.` : `Welcome, ${data.name}.`}</h1>
+    <p>{data.archived ? 'No active pets.' : 'No pets yet.'}</p>
   {:else if first}
     <h1>
       {#if overdue.length}
@@ -48,7 +48,7 @@
     <h2 class="pp-h2" id="pets">Pets</h2>
     {#if data.pets.length === 0}
       <div class="pp-empty">
-        <p>Add your first pet to start keeping its records in one place.</p>
+        <p>{data.archived ? 'Add a pet to start keeping its records.' : 'Add your first pet to start keeping its records in one place.'}</p>
         <a class="pp-btn pp-btn-primary" href="/pets/new">Add pet</a>
       </div>
     {:else}
@@ -72,6 +72,7 @@
       </div>
     {/if}
   </section>
+  {#if data.archived}<p><a class="pp-back" href="/pets/archived">Archived pets ({data.archived})</a></p>{/if}
 </div>
 
 {#if data.pets.length}
