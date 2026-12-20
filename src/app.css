@@ -193,3 +193,4 @@ img.pp-photo, .pp-photo-large { object-fit: cover; }
 .pp-delete summary::-webkit-details-marker { display: none; }
 .pp-delete form { margin-top: var(--pp-space-3); display: grid; gap: var(--pp-space-3); justify-items: start; }
 .pp-record > a.pp-btn, .pp-record > form { margin-top: var(--pp-space-2); margin-right: var(--pp-space-2); display: inline-flex; }
+.pp-restore { margin-top: var(--pp-space-3); }

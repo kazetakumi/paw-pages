@@ -1,9 +1,9 @@
 <script lang="ts">
   import { showDate } from '#lib/date';
+  import { reasons } from '#lib/reasons';
   import DueList from '../../../lib/DueList.svelte';
   const tints = ['', 'slate', 'moss'];
   let { data, form } = $props();
-  const reasons = { passed_away: 'Passed away', rehomed: 'Rehomed', other: 'Other' } as const;
   const pet = $derived(data.pet);
   const sections = $derived([
     { id: 'vaccinations', title: 'Vaccinations', rows: data.vaccinations, empty: 'No vaccinations logged.' },
@@ -27,7 +27,7 @@
 {/snippet}
 
 <div class="pp-status">
-  <p><a class="pp-back" href="/">All pets</a></p>
+  <p><a class="pp-back" href={pet.archived ? '/pets/archived' : '/'}>{pet.archived ? 'Archived pets' : 'All pets'}</a></p>
   <div class="pp-pet-head">
     {#if pet.photo}
       <img class="pp-photo pp-photo-head" src="/photos/{pet.id}?v={encodeURIComponent(pet.photo)}" alt="Photo of {pet.name}" onerror={(e) => { e.currentTarget.hidden = true; (e.currentTarget.nextElementSibling as HTMLElement).hidden = false; }} />
@@ -42,7 +42,7 @@
   </div>
   {#if pet.archived}
     <p>Archived{pet.reason ? ` · ${reasons[pet.reason as keyof typeof reasons]}` : ''}. {pet.name}’s history is kept here.</p>
-    <form method="POST" action="?/restore"><button class="pp-btn">Restore {pet.name}</button></form>
+    <form method="POST" action="?/restore" class="pp-restore"><button class="pp-btn">Restore {pet.name}</button></form>
   {/if}
 </div>
 
@@ -66,7 +66,7 @@
     </dl>
   </section>
 
-  <div>
+  <div class="pp-form-actions">
     {#if !pet.archived}<a class="pp-btn pp-btn-primary" href="/pets/{pet.id}/log">Log a record</a>{/if}
     <a class="pp-btn" href="/pets/{pet.id}/edit">Edit pet</a>
   </div>
@@ -95,13 +95,11 @@
       <form method="POST" action="?/archive">
         <p class="pp-note">Archiving keeps {pet.name}’s history and photo. {pet.name} leaves home, the due list and the calendar feed. You can restore {pet.name} later.</p>
         <label class="pp-field">Reason
-          <select name="reason" required aria-invalid={!!form?.archiveError}>
+          <select name="reason" required aria-invalid={!!form?.archiveError} aria-describedby={form?.archiveError ? 'reason-error' : undefined}>
             <option value="">Choose a reason</option>
-            <option value="passed_away">Passed away</option>
-            <option value="rehomed">Rehomed</option>
-            <option value="other">Other</option>
+            {#each Object.entries(reasons) as [k, label] (k)}<option value={k}>{label}</option>{/each}
           </select>
-          {#if form?.archiveError}<span class="pp-error pp-error-field" role="alert">{form.archiveError}</span>{/if}
+          {#if form?.archiveError}<span id="reason-error" class="pp-error pp-error-field" role="alert">{form.archiveError}</span>{/if}
         </label>
         <button class="pp-btn">Archive {pet.name}</button>
       </form>

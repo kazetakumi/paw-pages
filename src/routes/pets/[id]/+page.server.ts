@@ -1,5 +1,6 @@
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
+import { reasons } from '#lib/reasons';
 import { UUID } from '#lib/server/photos';
 import { age } from '#lib/age';
 import { dueItems } from '#lib/server/due';
@@ -47,13 +48,14 @@ export const actions: Actions = {
     const id = String(form.get('id') ?? '');
     if (UUID.test(id)) await asHandler(locals.handler!.claims, (tx) => tx`
       update pawpages_entries set due_closed_at = now()
-      where id = ${id} and pet_id = ${params.id!} and due_on is not null and due_closed_at is null`);
+      where id = ${id} and pet_id = ${params.id!} and due_on is not null and due_closed_at is null
+        and exists (select 1 from pawpages_pets p where p.id = pet_id and p.archived_at is null)`);
     redirect(303, form.get('back') === 'home' ? '/' : `/pets/${params.id}`);
   },
   archive: async ({ request, locals, params }) => {
     if (!UUID.test(params.id!)) error(404, 'Pet not found');
     const reason = String((await request.formData()).get('reason') ?? '');
-    if (!['passed_away', 'rehomed', 'other'].includes(reason)) return fail(400, { archiveError: 'Choose a reason.' });
+    if (!Object.hasOwn(reasons, reason)) return fail(400, { archiveError: 'Choose a reason.' });
     const rows = await asHandler(locals.handler!.claims, (tx) => tx`
       update pawpages_pets set archived_at = now(), archived_reason = ${reason}
       where id = ${params.id!} and archived_at is null returning id`);

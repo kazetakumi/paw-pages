@@ -6,7 +6,7 @@ import { readPet } from '#lib/server/pet';
 const find = (claims: { sub: string }, id: string) =>
   UUID.test(id)
     ? asHandler(claims, (tx) => tx`
-        select id, name, species, breed, sex, date_of_birth::text as dob, dob_is_approx, archived_at is not null as archived,
+        select id, name, species, breed, sex, date_of_birth::text as dob, dob_is_approx,
                current_date::text as today
         from pawpages_pets where id = ${id}`).then(([p]) => p)
     : undefined;
@@ -16,7 +16,6 @@ export const load: ServerLoad = async ({ locals, params }) => {
   if (!p) error(404, 'Pet not found');
   return {
     id: p.id as string,
-    archived: p.archived as boolean,
     values: { name: p.name as string, species: p.species as string, breed: (p.breed as string | null) ?? '', sex: (p.sex as string | null) ?? '', dob: (p.dob as string | null) ?? '', approx: p.dob_is_approx as boolean }
   };
 };

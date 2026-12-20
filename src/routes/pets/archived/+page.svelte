@@ -1,6 +1,6 @@
 <script lang="ts">
   let { data } = $props();
-  const reasons: Record<string, string> = { passed_away: 'Passed away', rehomed: 'Rehomed', other: 'Other' };
+  import { reasons } from '#lib/reasons';
 </script>
 
 <svelte:head><title>Archived pets · Paw Pages</title></svelte:head>
@@ -13,7 +13,7 @@
   {#if data.pets.length}
     <ul class="pp-records">
       {#each data.pets as p (p.id)}
-        <li class="pp-record"><div class="pp-record-name"><a href="/pets/{p.id}">{p.name}</a></div><p>{reasons[p.reason]}</p></li>
+        <li class="pp-record"><div class="pp-record-name"><a class="pp-back" href="/pets/{p.id}">{p.name}</a></div><p>{reasons[p.reason as keyof typeof reasons]}</p></li>
       {/each}
     </ul>
   {:else}
