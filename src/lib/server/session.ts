@@ -34,11 +34,14 @@ export async function signIn(cookies: Cookies, email: string, password: string) 
   return true;
 }
 
-/** Make a PKCE verifier, keep it in an httpOnly cookie, return the challenge to send to Supabase. */
-function pkceChallenge(cookies: Cookies) {
+/** Make a PKCE verifier and challenge. Call save() only after Supabase accepts the request. */
+function pkce(cookies: Cookies) {
   const verifier = randomBytes(32).toString('base64url');
-  cookies.set(PKCE, verifier, { ...opts, maxAge: 60 * 60 });
-  return { code_challenge: createHash('sha256').update(verifier).digest('base64url'), code_challenge_method: 's256' };
+  return {
+    code_challenge: createHash('sha256').update(verifier).digest('base64url'),
+    code_challenge_method: 's256',
+    save: () => cookies.set(PKCE, verifier, { ...opts, maxAge: 60 * 60 })
+  };
 }
 
 const failure = async (res: Response, what: string) => {
@@ -49,9 +52,10 @@ const failure = async (res: Response, what: string) => {
 
 /** Create an account. Returns an error message, or undefined when the confirmation email is on its way. */
 export async function signUp(cookies: Cookies, origin: string, name: string, email: string, password: string) {
+  const { save, ...challenge } = pkce(cookies);
   const res = await auth(`signup?redirect_to=${encodeURIComponent(origin + '/auth/confirm')}`, {
     method: 'POST',
-    body: JSON.stringify({ email, password, data: { name }, ...pkceChallenge(cookies) })
+    body: JSON.stringify({ email, password, data: { name }, ...challenge })
   });
   if (!res.ok) {
     const body = await res.clone().json().catch(() => ({}));
@@ -59,16 +63,20 @@ export async function signUp(cookies: Cookies, origin: string, name: string, ema
     return failure(res, 'sign-up');
   }
   if (!(await res.json()).identities?.length) return 'That email is already in use.'; // fake success for a confirmed email
+  save();
 }
 
-/** Ask for a reset email. Returns an error message only for rate limits or outages. */
+/** Ask for a reset email. Throws only on outages. */
 export async function requestReset(cookies: Cookies, origin: string, email: string) {
+  const { save, ...challenge } = pkce(cookies);
   const res = await auth(`recover?redirect_to=${encodeURIComponent(origin + '/auth/recovery')}`, {
     method: 'POST',
-    body: JSON.stringify({ email, ...pkceChallenge(cookies) })
+    body: JSON.stringify({ email, ...challenge })
   });
-  if (res.ok || res.status === 400 || res.status === 422) return; // same answer whether or not the email exists
-  return failure(res, 'reset');
+  if (res.ok) save();
+  // Supabase rate-limits only existing accounts, so 429 must look like success too.
+  if (res.ok || (res.status >= 400 && res.status < 500)) return;
+  throw new Error(`reset failed: ${res.status}`);
 }
 
 /** Swap the ?code= from a confirmation or recovery link for a session. Returns false when the link is not valid. */
