@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>09 — Log the next one and mark done</title><style>
+.tk{--ink:#1c1d1f;--muted:#5f6368;--line:#e4e2dd;--bg:#fbfaf7;--accent:#b4532a;--card:#fff}
+.tk{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.tk a{color:var(--accent)}
+.tk code{font-size:.88em;background:#f0eee8;padding:1px 5px;border-radius:4px}
+
+.tk{display:grid;grid-template-columns:220px minmax(0,70ch);gap:64px;padding:64px 32px;justify-content:center}
+.tk nav{position:sticky;top:64px;align-self:start;font-size:14px}
+.tk nav p{margin:0 0 12px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:12px}
+.tk nav a{display:block;padding:4px 0;color:var(--muted);text-decoration:none}
+.tk nav a.cur{color:var(--accent);font-weight:600}
+.tk h1{font-size:30px;line-height:1.2;margin:0 0 8px}
+.tk .meta{color:var(--muted);font-size:14px;margin:0 0 32px}
+.tk h2{font-size:19px;margin:40px 0 10px;padding-top:14px;border-top:1px solid var(--line)}
+.tk ul.ac{list-style:none;padding:0}.tk ul.ac li{margin:8px 0;padding-left:28px;position:relative}
+.tk ul.ac li::before{content:"";position:absolute;left:0;top:5px;width:14px;height:14px;border:1.5px solid var(--muted);border-radius:3px}
+@media(max-width:800px){.tk{grid-template-columns:1fr;gap:24px;padding:32px 20px}.tk nav{position:static}}
+</style></head>
+<body class="tk"><nav><p><a href="index.html">← Taskboard</a></p><p>Tickets</p><a class="" href="01-clean-branch-and-scaffold.html">01 · Clean branch and scaffold</a><a class="" href="02-design-visual-system-and-home.html">02 · Design: visual system and home screen</a><a class="" href="03-sign-in-and-sign-out.html">03 · Sign in and sign out</a><a class="" href="04-sign-up-and-password-reset.html">04 · Sign up and password reset</a><a class="" href="05-add-a-pet.html">05 · Add a pet and see it on home</a><a class="" href="06-pet-photo.html">06 · Pet photo</a><a class="" href="07-log-a-record.html">07 · Log a vaccination or deworming</a><a class="" href="08-ledger-on-home.html">08 · Ledger on the home screen</a><a class="cur" href="09-log-the-next-one-and-mark-done.html">09 · Log the next one and mark done</a><a class="" href="10-edit-and-delete-a-record.html">10 · Edit and delete a record</a><a class="" href="11-name-suggestions.html">11 · Name suggestions</a><a class="" href="12-edit-archive-restore-pet.html">12 · Edit, archive and restore a pet</a><a class="" href="13-calendar-feed.html">13 · Calendar feed</a><a class="" href="14-add-single-date-to-calendar.html">14 · Add a single date to the calendar</a><a class="" href="15-deploy-v3.html">15 · Deploy v3</a></nav>
+<main><h1>09 — Log the next one and mark done</h1>
+<p class="meta">Paw Pages v3 · Source: <a href="../spec.html">spec</a> · Triage: ready-for-agent · Progress: <a href="index.html">taskboard</a></p>
+<h2>What to build</h2><p>When an owner logs a new dose, the form offers to close that pet&#x27;s open due dates of the same kind. The one with the same name is ticked by default. An owner can also mark a single due date done without logging a dose.</p>
+<h2>Blocked by</h2><ul><li><a href="07-log-a-record.html">07 — Log a vaccination or deworming</a></li></ul>
+<h2>Acceptance criteria</h2><ul class="ac"><li>The record form lists the pet&#x27;s open due items of the same kind as tickable rows.</li><li>The row with the same name as the new record is ticked by default.</li><li>Saving creates the entry and closes only the ticked due dates, in one transaction.</li><li>Mark done closes one due date with no new entry.</li><li>A closed due date leaves the ledger and the pet&#x27;s open items.</li></ul></main></body></html>
