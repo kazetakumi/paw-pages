@@ -3,13 +3,14 @@ import { asHandler } from '#lib/server/db';
 import { UUID } from '#lib/server/photos';
 import { readRecord } from '#lib/server/record';
 
-type Rec = { id: string; pet_id: string; kind: string; title: string; given: string; due: string | null; vet: string | null; note: string | null; today: string };
+type Rec = { id: string; pet_id: string; kind: string; title: string; given: string; due: string | null; vet: string | null; note: string | null; today: string; pet_name: string };
 
 // Records with a null kind (v1/v2) are read-only, so they are not found here.
 const recordOf = async (claims: { sub: string }, id: string) => {
   if (!UUID.test(id)) error(404, 'Record not found');
   const [r] = await asHandler(claims, (tx) => tx`
-    select id, pet_id, kind, title, happened_on::text as given, due_on::text as due, vet, note, current_date::text as today
+    select id, pet_id, kind, title, happened_on::text as given, due_on::text as due, vet, note, current_date::text as today,
+      (select name from pawpages_pets where id = pet_id) as pet_name
     from pawpages_entries where id = ${id} and kind is not null`);
   if (!r) error(404, 'Record not found');
   return r as unknown as Rec;
@@ -17,7 +18,7 @@ const recordOf = async (claims: { sub: string }, id: string) => {
 
 export const load: ServerLoad = async ({ locals, params }) => {
   const r = await recordOf(locals.handler!.claims, params.id!);
-  return { id: r.id, petId: r.pet_id, values: { kind: r.kind, title: r.title, given: r.given, due: r.due ?? '', vet: r.vet ?? '', note: r.note ?? '' } };
+  return { id: r.id, petId: r.pet_id, petName: r.pet_name, values: { kind: r.kind, title: r.title, given: r.given, due: r.due ?? '', vet: r.vet ?? '', note: r.note ?? '' } };
 };
 
 export const actions: Actions = {
