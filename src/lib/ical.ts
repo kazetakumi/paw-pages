@@ -1,3 +1,5 @@
+import { kinds } from '#lib/kinds';
+
 /** One all-day event. `date` is YYYY-MM-DD. The alert fires 1 day before. */
 export type CalEvent = { uid: string; date: string; summary: string };
 
@@ -34,3 +36,10 @@ export function icalendar(events: CalEvent[], now = new Date()): string {
   lines.push('END:VCALENDAR');
   return lines.map(fold).join('\r\n') + '\r\n';
 }
+
+/** The one mapping from a due entry to an event, shared by the feed and the single-date download. */
+export const dueEvent = (r: Record<string, unknown>): CalEvent => ({
+  uid: r.entry_id as string,
+  date: r.due_on as string,
+  summary: `${r.pet_name}: ${r.kind ? `${kinds[r.kind as keyof typeof kinds]} – ` : ''}${r.title}`
+});
