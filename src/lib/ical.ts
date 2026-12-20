@@ -8,7 +8,7 @@ function fold(line: string): string {
   const out: string[] = [];
   let cur = '', bytes = 0, limit = 75;
   for (const ch of line) {
-    const n = Buffer.byteLength(ch);
+    const n = new TextEncoder().encode(ch).length;
     if (bytes + n > limit) { out.push(cur); cur = ''; bytes = 0; limit = 74; }
     cur += ch; bytes += n;
   }
