@@ -9,9 +9,13 @@ export const actions: Actions = {
   default: async ({ request, cookies }) => {
     const form = await request.formData();
     const email = String(form.get('email') ?? '').trim();
-    if (!(await signIn(cookies, email, String(form.get('password') ?? '')))) {
-      return fail(400, { email, error: 'Wrong email or password.' });
+    let ok: boolean;
+    try {
+      ok = await signIn(cookies, email, String(form.get('password') ?? ''));
+    } catch {
+      return fail(503, { email, error: 'Sign-in is unavailable, try again.' });
     }
+    if (!ok) return fail(400, { email, error: 'Wrong email or password.' });
     redirect(303, '/');
   }
 };

@@ -1,17 +1,18 @@
-import { dev } from '$app/env';
 import { COOKIE_NAME, SUPABASE_ANON_KEY, SUPABASE_URL } from '$app/env/private';
 import type { Cookies } from '@sveltejs/kit';
 
 const ACCESS = `${COOKIE_NAME}-access`;
 const REFRESH = `${COOKIE_NAME}-refresh`;
-const opts = { path: '/', httpOnly: true, secure: !dev, sameSite: 'lax', maxAge: 60 * 60 * 24 * 30 } as const;
+const opts = { path: '/', httpOnly: true, sameSite: 'lax', maxAge: 60 * 60 * 24 * 30 } as const;
 
 type Tokens = { access_token: string; refresh_token: string };
+
+const anonKey = () => SUPABASE_ANON_KEY ?? (() => { throw new Error('SUPABASE_ANON_KEY is not set'); })();
 
 const auth = (path: string, init: RequestInit & { token?: string } = {}) =>
   fetch(`${SUPABASE_URL}/auth/v1/${path}`, {
     ...init,
-    headers: { apikey: SUPABASE_ANON_KEY ?? '', 'content-type': 'application/json', ...(init.token && { authorization: `Bearer ${init.token}` }) }
+    headers: { apikey: anonKey(), 'content-type': 'application/json', ...(init.token && { authorization: `Bearer ${init.token}` }) }
   });
 
 const claimsOf = (jwt: string): { sub: string; exp: number; [key: string]: unknown } =>
@@ -22,10 +23,11 @@ export function setSession(cookies: Cookies, t: Tokens) {
   cookies.set(REFRESH, t.refresh_token, opts);
 }
 
-/** Sign in with email and password. Returns false on bad credentials. */
+/** Sign in with email and password. Returns false on bad credentials; throws when Supabase is unavailable. */
 export async function signIn(cookies: Cookies, email: string, password: string) {
   const res = await auth('token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
-  if (!res.ok) return false;
+  if (res.status === 400 || res.status === 401) return false;
+  if (!res.ok) throw new Error(`sign-in failed: ${res.status}`);
   setSession(cookies, await res.json());
   return true;
 }
@@ -61,6 +63,8 @@ export async function getHandler(cookies: Cookies): Promise<App.Locals['handler'
       const t: Tokens = await res.json();
       setSession(cookies, t);
       claims = claimsOf(t.access_token);
+    } else if (res.status !== 400 && res.status !== 401) {
+      throw new Error(`token refresh failed: ${res.status}`); // outage: keep the cookies
     }
   }
   if (!claims) {
