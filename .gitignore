@@ -11,3 +11,5 @@ __pycache__/
 .pytest_cache/
 *.tsbuildinfo
 backend/agent/logs/
+.svelte-kit/
+build/
