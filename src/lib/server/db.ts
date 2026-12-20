@@ -2,7 +2,7 @@ import postgres from 'postgres';
 import { DATABASE_URL } from '$app/env/private';
 
 let client: ReturnType<typeof postgres> | undefined;
-const sql = () => (client ??= postgres(DATABASE_URL, { max: 5 }));
+const sql = () => (client ??= postgres(DATABASE_URL ?? (() => { throw new Error('DATABASE_URL is not set'); })(), { max: 5 }));
 
 type Tx = postgres.TransactionSql;
 
