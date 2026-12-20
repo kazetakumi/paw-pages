@@ -1,8 +1,8 @@
 <script lang="ts">
   import DueList from '../lib/DueList.svelte';
   import { showDate, relative } from '#lib/date';
+  import { kinds } from '#lib/kinds';
   let { data } = $props();
-  const kinds = { vaccination: 'Vaccination', deworming: 'Deworming' };
   const overdue = $derived(data.due.filter((d) => d.overdue));
   const first = $derived(data.due[0]);
   const dueToday = $derived(!overdue.length && first?.days === 0);

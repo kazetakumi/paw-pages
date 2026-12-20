@@ -1,9 +1,9 @@
 <script lang="ts">
   import { showDate, relative } from '#lib/date';
+  import { kinds } from '#lib/kinds';
   import type { DueRow } from '#lib/server/due';
   let { rows, pet = true }: { rows: DueRow[]; pet?: boolean } = $props();
   const tints = ['', 'slate', 'moss'];
-  const kinds = { vaccination: 'Vaccination', deworming: 'Deworming' };
 </script>
 
 <ol class="pp-ledger">
@@ -12,7 +12,7 @@
       {#if pet}<span class="pp-photo {tints[r.petName.codePointAt(0)! % 3]}" aria-hidden="true">{[...r.petName.trim()][0].toUpperCase()}</span>{/if}
       <div>
         <div class="pp-row-what">{r.title}</div>
-        <div class="pp-row-who">{#if pet}<a class="pp-pet-link" href="/pets/{r.petId}">{r.petName}</a>{#if r.kind}{' · '}{/if}{/if}{r.kind ? kinds[r.kind] : ''}</div>
+        {#if pet || r.kind}<div class="pp-row-who">{#if pet}<a class="pp-pet-link" href="/pets/{r.petId}">{r.petName}</a>{#if r.kind}{' · '}{/if}{/if}{r.kind ? kinds[r.kind] : ''}</div>{/if}
       </div>
       <div class="pp-row-when"><span class="pp-date">{showDate(r.due)}</span><span class="pp-rel">{relative(r.days)}</span></div>
     </li>
