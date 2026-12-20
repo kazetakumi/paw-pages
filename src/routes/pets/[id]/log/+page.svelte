@@ -1,0 +1,44 @@
+<script lang="ts">
+  let { data, form } = $props();
+  const v = $derived(form?.values);
+  const errors = $derived<Record<string, string>>(form?.errors ?? {});
+</script>
+
+<svelte:head><title>Log a record · Paw Pages</title></svelte:head>
+
+<div class="pp-status"><h1>Log a record for {data.pet.name}</h1></div>
+<div class="pp-body">
+  <form class="pp-form" method="POST">
+    {#if errors.form}<p class="pp-error" role="alert">{errors.form}</p>{/if}
+    <fieldset class="pp-kind" aria-describedby={errors.kind ? 'kind-error' : undefined}>
+      <legend>Kind</legend>
+      <label><input type="radio" name="kind" value="vaccination" checked={v?.kind === 'vaccination'} required /> Vaccination</label>
+      <label><input type="radio" name="kind" value="deworming" checked={v?.kind === 'deworming'} /> Deworming</label>
+      {#if errors.kind}<span id="kind-error" class="pp-error pp-error-field" role="alert">{errors.kind}</span>{/if}
+    </fieldset>
+    <label class="pp-field">Name
+      <input name="title" aria-invalid={!!errors.title} aria-describedby={errors.title ? 'title-error' : undefined} value={v?.title ?? ''} required />
+      {#if errors.title}<span id="title-error" class="pp-error pp-error-field" role="alert">{errors.title}</span>{/if}
+    </label>
+    <label class="pp-field">Date given
+      <input name="given" type="date" aria-invalid={!!errors.given} aria-describedby={errors.given ? 'given-error' : undefined} value={v?.given ?? data.today} required />
+      {#if errors.given}<span id="given-error" class="pp-error pp-error-field" role="alert">{errors.given}</span>{/if}
+    </label>
+    <label class="pp-field">Next due <small>optional</small>
+      <input name="due" type="date" aria-invalid={!!errors.due} aria-describedby={errors.due ? 'due-error' : undefined} value={v?.due ?? ''} />
+      {#if errors.due}<span id="due-error" class="pp-error pp-error-field" role="alert">{errors.due}</span>{/if}
+    </label>
+    <label class="pp-field">Vet or clinic <small>optional</small>
+      <input name="vet" aria-invalid={!!errors.vet} aria-describedby={errors.vet ? 'vet-error' : undefined} value={v?.vet ?? ''} />
+      {#if errors.vet}<span id="vet-error" class="pp-error pp-error-field" role="alert">{errors.vet}</span>{/if}
+    </label>
+    <label class="pp-field">Note <small>optional</small>
+      <textarea name="note" rows="3" aria-invalid={!!errors.note} aria-describedby={errors.note ? 'note-error' : undefined}>{v?.note ?? ''}</textarea>
+      {#if errors.note}<span id="note-error" class="pp-error pp-error-field" role="alert">{errors.note}</span>{/if}
+    </label>
+    <div class="pp-form-actions">
+      <button class="pp-btn pp-btn-primary">Save record</button>
+      <a class="pp-btn" href="/pets/{data.pet.id}">Cancel</a>
+    </div>
+  </form>
+</div>

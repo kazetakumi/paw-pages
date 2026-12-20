@@ -1,0 +1,38 @@
+import { error, type ServerLoad } from '@sveltejs/kit';
+import { asHandler } from '#lib/server/db';
+import { age } from '#lib/age';
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export const load: ServerLoad = async ({ locals, params }) => {
+  if (!UUID.test(params.id!)) error(404, 'Pet not found');
+  const res = await asHandler(locals.handler!.claims, async (tx) => {
+    const [pet] = await tx`
+      select id, name, species, breed, sex, date_of_birth::text as dob, dob_is_approx,
+             archived_at is not null as archived, current_date::text as today
+      from pawpages_pets where id = ${params.id!}`;
+    if (!pet) return null;
+    // dates are read as text so no time zone can shift them
+    const entries = await tx`
+      select id, kind, title, happened_on::text as given, due_on::text as due, vet, note
+      from pawpages_entries where pet_id = ${pet.id}
+      order by happened_on desc, created_at desc`;
+    return { pet, entries };
+  });
+  if (!res) error(404, 'Pet not found');
+  const { pet, entries } = res;
+  const rows = entries.map((e) => ({
+    id: e.id as string, kind: e.kind as string | null, title: e.title as string, given: e.given as string,
+    due: e.due as string | null, vet: e.vet as string | null, note: e.note as string | null
+  }));
+  return {
+    pet: {
+      id: pet.id as string, name: pet.name as string, species: pet.species as string, breed: pet.breed as string | null,
+      sex: pet.sex as string | null, dob: pet.dob as string | null, approx: pet.dob_is_approx as boolean,
+      archived: pet.archived as boolean, age: pet.dob ? age(pet.dob, pet.dob_is_approx, pet.today) : null
+    },
+    vaccinations: rows.filter((r) => r.kind === 'vaccination'),
+    dewormings: rows.filter((r) => r.kind === 'deworming'),
+    other: rows.filter((r) => r.kind === null)
+  };
+};

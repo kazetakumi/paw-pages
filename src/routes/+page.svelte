@@ -30,7 +30,7 @@
           <article class="pp-pet">
             <span class="pp-photo {tint(pet.name)}" aria-hidden="true">{[...pet.name.trim()][0].toUpperCase()}</span>
             <div>
-              <div class="pp-pet-name">{pet.name}</div>
+              <div class="pp-pet-name"><a class="pp-pet-link" href="/pets/{pet.id}">{pet.name}</a></div>
               {#if pet.age}<div class="pp-pet-age">{pet.age}</div>{/if}
             </div>
           </article>
@@ -40,3 +40,7 @@
     {/if}
   </section>
 </div>
+
+{#if data.pets.length}
+  <div class="pp-fab pp-fab-mobile"><a class="pp-btn pp-btn-primary" href="/log">Log a record</a></div>
+{/if}
