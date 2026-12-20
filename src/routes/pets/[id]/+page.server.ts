@@ -1,14 +1,14 @@
 import { error, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
+import { UUID } from '#lib/server/photos';
 import { age } from '#lib/age';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export const load: ServerLoad = async ({ locals, params }) => {
   if (!UUID.test(params.id!)) error(404, 'Pet not found');
   const res = await asHandler(locals.handler!.claims, async (tx) => {
     const [pet] = await tx`
-      select id, name, species, breed, sex, date_of_birth::text as dob, dob_is_approx,
+      select id, name, species, breed, sex, photo_path, date_of_birth::text as dob, dob_is_approx,
              archived_at is not null as archived, current_date::text as today
       from pawpages_pets where id = ${params.id!}`;
     if (!pet) return null;
@@ -29,7 +29,7 @@ export const load: ServerLoad = async ({ locals, params }) => {
     pet: {
       id: pet.id as string, name: pet.name as string, species: pet.species as string, breed: pet.breed as string | null,
       sex: pet.sex as string | null, dob: pet.dob as string | null, approx: pet.dob_is_approx as boolean,
-      archived: pet.archived as boolean, age: pet.dob ? age(pet.dob, pet.dob_is_approx, pet.today) : null
+      photo: pet.photo_path as string | null, archived: pet.archived as boolean, age: pet.dob ? age(pet.dob, pet.dob_is_approx, pet.today) : null
     },
     vaccinations: rows.filter((r) => r.kind === 'vaccination'),
     dewormings: rows.filter((r) => r.kind === 'deworming'),

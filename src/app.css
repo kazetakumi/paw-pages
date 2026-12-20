@@ -137,7 +137,9 @@ img.pp-photo, .pp-photo-large { object-fit: cover; }
 .pp-pet { position: relative; }
 .pp-pet:has(.pp-pet-link:focus-visible) { box-shadow: var(--pp-focus); }
 .pp-pet-link:focus-visible { outline: none; }
-.pp-back { font-size: var(--pp-text-sm); color: var(--pp-ink); }
+.pp-back { display: inline-flex; align-items: center; min-height: 44px; font-size: var(--pp-text-sm); color: var(--pp-ink); }
 .pp-fab { position: sticky; bottom: 0; padding: var(--pp-space-4); background: linear-gradient(to top, var(--pp-paper) 65%, transparent); display: flex; }
 .pp-fab .pp-btn { width: 100%; min-height: 56px; font-size: var(--pp-text-base); }
 @media (min-width: 760px) { .pp-fab-mobile { display: none; } }
+.pp-pet-head { display: flex; align-items: center; gap: var(--pp-space-4); }
+.pp-photo-head { width: 80px; height: 100px; font-size: var(--pp-text-xl); }

@@ -12,8 +12,8 @@
     {#if errors.form}<p class="pp-error" role="alert">{errors.form}</p>{/if}
     <fieldset class="pp-kind" aria-describedby={errors.kind ? 'kind-error' : undefined}>
       <legend>Kind</legend>
-      <label><input type="radio" name="kind" value="vaccination" checked={v?.kind === 'vaccination'} required /> Vaccination</label>
-      <label><input type="radio" name="kind" value="deworming" checked={v?.kind === 'deworming'} /> Deworming</label>
+      <label><input type="radio" name="kind" value="vaccination" aria-invalid={!!errors.kind} checked={v?.kind === 'vaccination'} required /> Vaccination</label>
+      <label><input type="radio" name="kind" value="deworming" aria-invalid={!!errors.kind} checked={v?.kind === 'deworming'} /> Deworming</label>
       {#if errors.kind}<span id="kind-error" class="pp-error pp-error-field" role="alert">{errors.kind}</span>{/if}
     </fieldset>
     <label class="pp-field">Name

@@ -1,10 +1,8 @@
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
+import { UUID } from '#lib/server/photos';
+import { len, realDate } from '#lib/date';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const len = (s: string) => [...s].length;
-const realDate = (d: string) =>
-  /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '0001-01-01' && new Date(d + 'T00:00:00Z').toISOString().startsWith(d);
 
 const petOf = (claims: { sub: string }, id: string) =>
   asHandler(claims, async (tx) => {
@@ -49,6 +47,7 @@ export const actions: Actions = {
         insert into pawpages_entries (pet_id, kind, title, happened_on, due_on, vet, note)
         values (${pet.id}, ${values.kind}, ${values.title}, ${values.given}, ${values.due || null}, ${values.vet || null}, ${values.note || null})`);
     } catch (e) {
+      if ((e as { code?: string }).code === '23514') return fail(400, { values, errors: { given: 'Date given cannot be in the future.' } });
       console.error('log record failed', e);
       return fail(503, { values, errors: { form: 'The record could not be saved. Try again.' } });
     }
