@@ -1,7 +1,7 @@
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
 import { UUID } from '#lib/server/photos';
-import { len, realDate } from '#lib/date';
+import { readRecord } from '#lib/server/record';
 
 
 const petOf = (claims: { sub: string }, id: string) =>
@@ -28,23 +28,8 @@ export const actions: Actions = {
     const pet = await petOf(claims, params.id!);
     if (!pet) error(404, 'Pet not found');
     const f = await request.formData();
-    const s = (k: string) => String(f.get(k) ?? '').trim();
-    const values = { kind: s('kind'), title: s('title'), given: s('given'), due: s('due'), vet: s('vet'), note: s('note') };
+    const { values, errors } = readRecord(f, pet.today);
     const close = f.getAll('close').map(String).filter((x) => UUID.test(x));
-
-    const errors: Record<string, string> = {};
-    if (values.kind !== 'vaccination' && values.kind !== 'deworming') errors.kind = 'Choose vaccination or deworming.';
-    if (!values.title) errors.title = 'Enter a name.';
-    else if (len(values.title) > 120) errors.title = 'Use 120 characters or fewer.';
-    if (!values.given) errors.given = 'Enter the date given.';
-    else if (!realDate(values.given)) errors.given = 'Enter a real date.';
-    else if (values.given > pet.today) errors.given = 'Date given cannot be in the future.';
-    if (values.due) {
-      if (!realDate(values.due)) errors.due = 'Enter a real date.';
-      else if (!errors.given && values.due < values.given) errors.due = 'Next due cannot be before the date given.';
-    }
-    if (len(values.vet) > 120) errors.vet = 'Use 120 characters or fewer.';
-    if (len(values.note) > 2000) errors.note = 'Use 2000 characters or fewer.';
     if (Object.keys(errors).length) return fail(400, { values, close, errors });
 
     try {
