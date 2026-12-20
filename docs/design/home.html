@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paw Pages v3 — Visual system and home screen</title>
+<style>
+/* =====================================================================
+   PAW PAGES TOKENS — ticket 05 lifts this block unchanged.
+   The accent is for overdue items only. Nothing else may use it.
+   ===================================================================== */
+:root {
+  /* colour */
+  --pp-paper:        #F3F4F0;  /* page background */
+  --pp-surface:      #FBFBF8;  /* cards, sheets */
+  --pp-ink:          #16211D;  /* text, primary button */
+  --pp-ink-hover:    #26362F;  /* primary button hover */
+  --pp-ink-soft:     #4B5852;  /* secondary text */
+  --pp-ink-faint:    #5F6B64;  /* tertiary text, still 4.5:1 on paper */
+  --pp-line:         #D8DDD5;  /* hairlines */
+  --pp-line-strong:  #878F87;  /* input and secondary-button borders */
+  --pp-accent:       #C8102E;  /* OVERDUE ONLY */
+  --pp-accent-tint:  #FBE7EA;  /* OVERDUE ONLY, background behind accent text */
+  /* pet photo placeholders (neutral tints, never the accent) */
+  --pp-pet-sand:     #E5DDCF;
+  --pp-pet-slate:    #D3DCE2;
+  --pp-pet-moss:     #D9E2CF;
+
+  /* type */
+  --pp-font-display: Charter, "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --pp-font-ui:      system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --pp-text-xs:   0.8125rem;  /* 13 */
+  --pp-text-sm:   0.9375rem;  /* 15 */
+  --pp-text-base: 1.0625rem;  /* 17 */
+  --pp-text-lg:   1.3125rem;  /* 21 */
+  --pp-text-xl:   1.75rem;    /* 28 */
+  --pp-text-2xl:  2.375rem;   /* 38 */
+  --pp-leading-tight: 1.15;
+  --pp-leading-body:  1.45;
+
+  /* space (4 px base) */
+  --pp-space-1: 0.25rem;
+  --pp-space-2: 0.5rem;
+  --pp-space-3: 0.75rem;
+  --pp-space-4: 1rem;
+  --pp-space-5: 1.5rem;
+  --pp-space-6: 2rem;
+  --pp-space-7: 3rem;
+  --pp-space-8: 4rem;
+
+  /* radius */
+  --pp-radius-s: 6px;     /* photos, inputs */
+  --pp-radius-m: 14px;    /* cards */
+  --pp-radius-pill: 999px;/* buttons */
+
+  /* touch and focus */
+  --pp-tap: 48px;
+  --pp-focus: 0 0 0 3px var(--pp-paper), 0 0 0 5px var(--pp-ink);
+}
+
+/* ===================== Document chrome (this page only) ===================== */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: #fff; color: var(--pp-ink); font: 1rem/1.55 var(--pp-font-ui); }
+.doc { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+.doc-nav { position: sticky; top: 0; align-self: start; height: 100vh; padding: 2rem 1.5rem; border-right: 1px solid var(--pp-line); background: var(--pp-paper); }
+.doc-nav b { display: block; font: 700 1.1rem var(--pp-font-display); margin-bottom: 1.5rem; }
+.doc-nav a { display: block; padding: .35rem 0; color: var(--pp-ink-soft); text-decoration: none; font-size: .9375rem; }
+.doc-nav a:hover { color: var(--pp-ink); text-decoration: underline; }
+.doc-main { padding: 3rem clamp(1.25rem, 4vw, 3.5rem) 6rem; min-width: 0; }
+.doc-main > section { margin-bottom: 4.5rem; }
+.doc-main h1 { font: 700 2.5rem/1.1 var(--pp-font-display); margin: 0 0 1rem; max-width: 22ch; }
+.doc-main h2 { font: 700 1.6rem/1.2 var(--pp-font-display); margin: 0 0 1rem; padding-top: 1rem; }
+.doc-main > section > p, .doc-main > section > ul > li { max-width: 70ch; }
+.doc code { font: .875em ui-monospace, Consolas, monospace; background: var(--pp-paper); padding: .1em .35em; border-radius: 4px; }
+.doc a:focus-visible { outline: 2px solid var(--pp-ink); outline-offset: 3px; }
+.note { color: var(--pp-ink-soft); font-size: .9375rem; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.sw { border: 1px solid var(--pp-line); border-radius: var(--pp-radius-s); overflow: hidden; background: #fff; font-size: .875rem; }
+.sw i { display: block; height: 64px; border-bottom: 1px solid var(--pp-line); }
+.sw div { padding: .6rem .75rem; }
+.sw code { background: none; padding: 0; display: block; }
+.sw span { color: var(--pp-ink-soft); }
+table.spec { border-collapse: collapse; width: 100%; max-width: 70ch; font-size: .9375rem; }
+table.spec th, table.spec td { text-align: left; padding: .6rem .75rem .6rem 0; border-bottom: 1px solid var(--pp-line); vertical-align: baseline; }
+table.spec th { font-weight: 600; }
+.space-row { display: flex; align-items: center; gap: 1rem; margin: .35rem 0; font-size: .875rem; }
+.space-row i { display: block; height: 14px; background: var(--pp-ink); border-radius: 2px; }
+.radius-row { display: flex; gap: 1.5rem; flex-wrap: wrap; margin: 1rem 0; }
+.radius-row div { width: 150px; height: 72px; border: 1.5px solid var(--pp-ink); display: grid; place-items: center; font-size: .8125rem; }
+.stage { background: var(--pp-line); border-radius: var(--pp-radius-m); padding: 2rem; display: flex; gap: 2.5rem; flex-wrap: wrap; align-items: flex-start; justify-content: center; }
+.stage.wide { display: block; padding: 1.25rem; }
+.cap { margin: .75rem 0 0; font-size: .875rem; color: var(--pp-ink-soft); text-align: center; }
+.phone { width: 390px; height: 800px; margin: 10px; border-radius: 36px; box-shadow: 0 0 0 10px var(--pp-ink); overflow: hidden; background: var(--pp-paper); }
+.phone > .pp-screen { height: 100%; overflow-y: auto; scrollbar-width: none; display: flex; flex-direction: column; }
+.phone > .pp-screen::-webkit-scrollbar { display: none; }
+.phone .pp-body { flex: 1; align-content: start; }
+.desk { zoom: .85; border: 1px solid var(--pp-line-strong); border-radius: 10px; overflow: hidden; background: var(--pp-paper); width: 1280px; }
+.desk-scroll { overflow-x: auto; }
+.desk-bar { height: 34px; background: #E7E9E3; border-bottom: 1px solid var(--pp-line); display: flex; align-items: center; padding: 0 12px; gap: 6px; font-size: .75rem; color: var(--pp-ink-soft); }
+.desk-bar i { width: 10px; height: 10px; border-radius: 50%; background: var(--pp-line-strong); }
+@media (max-width: 860px) { .doc { grid-template-columns: 1fr; } .doc-nav { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--pp-line); } .stage { padding: 1rem; } }
+
+/* ===================== The app screen (home) ===================== */
+.pp-screen { container-type: inline-size; background: var(--pp-paper); color: var(--pp-ink); font-family: var(--pp-font-ui); font-size: var(--pp-text-base); line-height: var(--pp-leading-body); position: relative; }
+.pp-top { display: flex; align-items: center; justify-content: space-between; gap: var(--pp-space-3); padding: var(--pp-space-4) var(--pp-space-4) var(--pp-space-2); }
+.pp-mark { font: 700 var(--pp-text-lg)/1 var(--pp-font-display); letter-spacing: -.01em; }
+.pp-actions { display: flex; align-items: center; gap: var(--pp-space-2); }
+.pp-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--pp-space-2); min-height: var(--pp-tap); padding: 0 var(--pp-space-5); border-radius: var(--pp-radius-pill); border: 1.5px solid var(--pp-line-strong); background: transparent; color: var(--pp-ink); font: 600 var(--pp-text-sm) var(--pp-font-ui); text-decoration: none; cursor: pointer; white-space: nowrap; }
+.pp-btn:hover { border-color: var(--pp-ink); }
+.pp-btn:focus-visible { outline: none; box-shadow: var(--pp-focus); }
+.pp-btn-primary { background: var(--pp-ink); border-color: var(--pp-ink); color: var(--pp-paper); }
+.pp-btn-primary:hover { background: var(--pp-ink-hover); }
+.pp-btn svg { width: 18px; height: 18px; flex: none; }
+.pp-btn-icon { padding: 0 var(--pp-space-4); }
+
+.pp-status { padding: var(--pp-space-4) var(--pp-space-4) var(--pp-space-5); }
+.pp-status h1 { margin: 0; font: 700 var(--pp-text-xl)/var(--pp-leading-tight) var(--pp-font-display); letter-spacing: -.015em; }
+.pp-status p { margin: var(--pp-space-2) 0 0; color: var(--pp-ink-soft); font-size: var(--pp-text-sm); }
+.pp-overdue { color: var(--pp-accent); }
+.pp-nowrap { white-space: nowrap; }
+
+.pp-body { padding: 0 var(--pp-space-4) 7rem; display: grid; gap: var(--pp-space-6); }
+.pp-h2 { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 var(--pp-space-3); font: 700 var(--pp-text-lg)/1.2 var(--pp-font-display); }
+.pp-h2 small { font: 400 var(--pp-text-xs) var(--pp-font-ui); color: var(--pp-ink-faint); }
+
+/* ledger */
+.pp-ledger { list-style: none; margin: 0; padding: 0; background: var(--pp-surface); border: 1px solid var(--pp-line); border-radius: var(--pp-radius-m); overflow: hidden; }
+.pp-row { display: grid; grid-template-columns: 40px 1fr auto; gap: var(--pp-space-3); align-items: center; padding: var(--pp-space-3) var(--pp-space-4); min-height: 68px; border-top: 1px solid var(--pp-line); position: relative; }
+.pp-row:first-child { border-top: 0; }
+.pp-row.is-overdue { background: var(--pp-accent-tint); }
+.pp-row.is-overdue::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--pp-accent); }
+.pp-row-what { font-weight: 600; font-size: var(--pp-text-base); line-height: 1.25; }
+.pp-row-who { color: var(--pp-ink-soft); font-size: var(--pp-text-sm); }
+.pp-row-when { text-align: right; line-height: 1.25; }
+.pp-date { font-family: var(--pp-font-display); font-size: var(--pp-text-sm); font-weight: 600; font-variant-numeric: lining-nums tabular-nums; white-space: nowrap; }
+.pp-rel { display: block; font-size: var(--pp-text-xs); color: var(--pp-ink-soft); white-space: nowrap; }
+.is-overdue .pp-rel { color: var(--pp-accent); font-weight: 700; }
+
+/* pet photo placeholder */
+.pp-photo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--pp-radius-s); font: 700 var(--pp-text-base) var(--pp-font-display); color: var(--pp-ink); background: var(--pp-pet-sand); flex: none; }
+.pp-photo.slate { background: var(--pp-pet-slate); }
+.pp-photo.moss  { background: var(--pp-pet-moss); }
+
+/* pet cards */
+.pp-pets { display: grid; gap: var(--pp-space-3); }
+.pp-pet { display: grid; grid-template-columns: 64px 1fr; gap: var(--pp-space-4); align-items: center; padding: var(--pp-space-4); background: var(--pp-surface); border: 1px solid var(--pp-line); border-radius: var(--pp-radius-m); color: inherit; text-decoration: none; }
+.pp-pet:hover { border-color: var(--pp-ink); }
+.pp-pet:focus-visible { outline: none; box-shadow: var(--pp-focus); }
+.pp-pet .pp-photo { width: 64px; height: 80px; font-size: var(--pp-text-xl); }
+.pp-pet-name { font: 700 var(--pp-text-lg)/1.15 var(--pp-font-display); }
+.pp-pet-age { color: var(--pp-ink-soft); font-size: var(--pp-text-xs); margin-bottom: var(--pp-space-2); }
+.pp-pet-next { font-size: var(--pp-text-sm); line-height: 1.3; }
+.pp-pet-next b { font-weight: 600; }
+.pp-pet-next .pp-rel { font-size: var(--pp-text-sm); }
+.pp-pet.is-overdue { border-color: var(--pp-accent); }
+.pp-pet.is-overdue .pp-rel { color: var(--pp-accent); font-weight: 700; }
+.pp-pet-last { font-size: var(--pp-text-sm); color: var(--pp-ink-soft); }
+.pp-add { display: grid; place-items: center; min-height: var(--pp-tap); padding: var(--pp-space-3); border: 1.5px dashed var(--pp-line-strong); border-radius: var(--pp-radius-m); color: var(--pp-ink); font: 600 var(--pp-text-sm) var(--pp-font-ui); text-decoration: none; }
+.pp-add:hover { border-color: var(--pp-ink); }
+
+/* phone: Log a record sits at the thumb */
+.pp-fab { position: sticky; bottom: 0; padding: var(--pp-space-4); background: linear-gradient(to top, var(--pp-paper) 65%, transparent); display: flex; margin-top: -6.5rem; }
+.pp-fab .pp-btn { width: 100%; min-height: 56px; font-size: var(--pp-text-base); }
+
+
+/* desktop: container wider than 760 px */
+@container (min-width: 760px) {
+  .pp-top { padding: var(--pp-space-5) var(--pp-space-7); border-bottom: 1px solid var(--pp-line); }
+  .pp-mark { font-size: var(--pp-text-xl); }
+  .pp-fab { display: none; }
+  .pp-status { padding: var(--pp-space-7) var(--pp-space-7) var(--pp-space-5); }
+  .pp-status h1 { font-size: var(--pp-text-2xl); max-width: 32ch; }
+  .pp-status p { font-size: var(--pp-text-base); }
+  .pp-body { grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr); align-items: start; padding: 0 var(--pp-space-7) var(--pp-space-8); gap: var(--pp-space-7); }
+  .pp-row { grid-template-columns: 44px minmax(0, 1fr) 11rem; padding: var(--pp-space-4) var(--pp-space-5); min-height: 76px; }
+  .pp-date { font-size: var(--pp-text-base); }
+  .pp-rel { font-size: var(--pp-text-sm); }
+  .pp-row .pp-photo { width: 44px; height: 44px; }
+  .pp-body-one { grid-template-columns: 1fr; }
+  .pp-body-one .pp-pets { grid-template-columns: repeat(3, 1fr); }
+}
+</style>
+</head>
+<body>
+<div class="doc">
+<nav class="doc-nav" aria-label="Contents">
+  <b>Paw Pages v3</b>
+  <a href="#direction">Direction</a>
+  <a href="#colour">Colour</a>
+  <a href="#type">Type</a>
+  <a href="#space">Space and radius</a>
+  <a href="#dates">How dates show</a>
+  <a href="#copy">Headline copy</a>
+  <a href="#phone">Home on a phone</a>
+  <a href="#desktop">Home on a desktop</a>
+  <a href="#actions">Where actions live</a>
+  <a href="#lift">For ticket 05</a>
+</nav>
+
+<main class="doc-main">
+<section id="direction">
+  <h1>Visual system and home screen</h1>
+  <p class="note">Ticket 02. Design only. The owner approves this file before ticket 05 starts. Today in the mockups is 20 Dec 2026.</p>
+  <p>The look comes from the paper vet card that v3 replaces. The page is quiet paper, dark green ink and a serif for names and dates. A card has a hard edge and a hairline. Nothing glows.</p>
+  <p>One colour breaks that quiet: a signal red. It marks an overdue item and nothing else. The primary button, the focus ring and the links use ink, not red. When red shows on the home screen, the owner has missed something.</p>
+  <p>The home screen answers one question first: what is due next? A plain headline says it in a sentence. The ledger sits right below it, oldest date first.</p>
+</section>
+
+<section id="colour">
+  <h2>Colour</h2>
+  <p>Eight neutrals, one accent with its tint, three photo tints. Every text token passes 4.5:1 on paper. Red text on the pale red tint also passes 4.5:1.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:var(--pp-paper)"></i><div><code>--pp-paper</code><span>#F3F4F0 · page</span></div></div>
+    <div class="sw"><i style="background:var(--pp-surface)"></i><div><code>--pp-surface</code><span>#FBFBF8 · cards</span></div></div>
+    <div class="sw"><i style="background:var(--pp-ink)"></i><div><code>--pp-ink</code><span>#16211D · text, primary button</span></div></div>
+    <div class="sw"><i style="background:var(--pp-ink-hover)"></i><div><code>--pp-ink-hover</code><span>#26362F · primary button hover</span></div></div>
+    <div class="sw"><i style="background:var(--pp-ink-soft)"></i><div><code>--pp-ink-soft</code><span>#4B5852 · secondary text</span></div></div>
+    <div class="sw"><i style="background:var(--pp-ink-faint)"></i><div><code>--pp-ink-faint</code><span>#5F6B64 · small notes</span></div></div>
+    <div class="sw"><i style="background:var(--pp-line)"></i><div><code>--pp-line</code><span>#D8DDD5 · hairlines</span></div></div>
+    <div class="sw"><i style="background:var(--pp-line-strong)"></i><div><code>--pp-line-strong</code><span>#878F87 · control borders (3:1)</span></div></div>
+    <div class="sw"><i style="background:var(--pp-accent)"></i><div><code>--pp-accent</code><span>#C8102E · overdue only</span></div></div>
+    <div class="sw"><i style="background:var(--pp-accent-tint)"></i><div><code>--pp-accent-tint</code><span>#FBE7EA · overdue row background</span></div></div>
+    <div class="sw"><i style="background:var(--pp-pet-sand)"></i><div><code>--pp-pet-sand</code><span>#E5DDCF · photo placeholder</span></div></div>
+    <div class="sw"><i style="background:var(--pp-pet-slate)"></i><div><code>--pp-pet-slate</code><span>#D3DCE2 · photo placeholder</span></div></div>
+    <div class="sw"><i style="background:var(--pp-pet-moss)"></i><div><code>--pp-pet-moss</code><span>#D9E2CF · photo placeholder</span></div></div>
+  </div>
+  <p><strong>Accent rule.</strong> Use <code>--pp-accent</code> and <code>--pp-accent-tint</code> only on an item whose due date is before today. Overdue also shows in words ("3 days overdue"), so colour is never the only signal. Form errors use ink with an icon and a sentence. They do not use the accent.</p>
+</section>
+
+<section id="type">
+  <h2>Type</h2>
+  <p>Two families, both from the system. No font file loads. A serif carries names, dates and headlines. A system sans carries everything else.</p>
+  <table class="spec">
+    <tr><th>Token</th><th>Size</th><th>Sample</th></tr>
+    <tr><td><code>--pp-text-2xl</code></td><td>38 px</td><td style="font:700 var(--pp-text-2xl)/1.15 var(--pp-font-display)">Nothing due</td></tr>
+    <tr><td><code>--pp-text-xl</code></td><td>28 px</td><td style="font:700 var(--pp-text-xl)/1.15 var(--pp-font-display)">1 overdue.</td></tr>
+    <tr><td><code>--pp-text-lg</code></td><td>21 px</td><td style="font:700 var(--pp-text-lg)/1.2 var(--pp-font-display)">Mochi</td></tr>
+    <tr><td><code>--pp-text-base</code></td><td>17 px</td><td style="font-size:var(--pp-text-base)">Profender</td></tr>
+    <tr><td><code>--pp-text-sm</code></td><td>15 px</td><td style="font-size:var(--pp-text-sm)">Pepper · Dewormer</td></tr>
+    <tr><td><code>--pp-text-xs</code></td><td>13 px</td><td style="font-size:var(--pp-text-xs)">3 days overdue</td></tr>
+  </table>
+  <p class="note">The smallest text is 13 px. Do not go below it. Tap targets are 48 px (<code>--pp-tap</code>). Body line height is 1.45. Headline line height is 1.15.</p>
+</section>
+
+<section id="space">
+  <h2>Space and radius</h2>
+  <p>Space steps in multiples of 4 px. Use the tokens. Do not use other values.</p>
+  <div>
+    <div class="space-row"><i style="width:4px"></i><code>--pp-space-1</code> 4</div>
+    <div class="space-row"><i style="width:8px"></i><code>--pp-space-2</code> 8</div>
+    <div class="space-row"><i style="width:12px"></i><code>--pp-space-3</code> 12</div>
+    <div class="space-row"><i style="width:16px"></i><code>--pp-space-4</code> 16</div>
+    <div class="space-row"><i style="width:24px"></i><code>--pp-space-5</code> 24</div>
+    <div class="space-row"><i style="width:32px"></i><code>--pp-space-6</code> 32</div>
+    <div class="space-row"><i style="width:48px"></i><code>--pp-space-7</code> 48</div>
+    <div class="space-row"><i style="width:64px"></i><code>--pp-space-8</code> 64</div>
+  </div>
+  <div class="radius-row">
+    <div style="border-radius:var(--pp-radius-s)">6 · photo, input</div>
+    <div style="border-radius:var(--pp-radius-m)">14 · card</div>
+    <div style="border-radius:var(--pp-radius-pill)">999 · button</div>
+  </div>
+  <p class="note">Cards have a hairline border and no shadow.</p>
+</section>
+
+<section id="dates">
+  <h2>How dates show</h2>
+  <p>Every date is a calendar date: day, three-letter month, four-digit year. Example: <strong>14 Jan 2027</strong>. The day has no leading zero. A due item also shows relative text under the date.</p>
+  <table class="spec">
+    <tr><th>Due date is</th><th>Relative text</th><th>Colour</th></tr>
+    <tr><td>3 days before today</td><td>3 days overdue</td><td>accent</td></tr>
+    <tr><td>1 day before today</td><td>1 day overdue</td><td>accent</td></tr>
+    <tr><td>today</td><td>due today</td><td>ink-soft (not overdue yet)</td></tr>
+    <tr><td>tomorrow</td><td>tomorrow</td><td>ink-soft</td></tr>
+    <tr><td>5 days after today</td><td>in 5 days</td><td>ink-soft</td></tr>
+    <tr><td>72 days after today</td><td>in 72 days</td><td>ink-soft</td></tr>
+  </table>
+  <p>Relative text counts days only. It never switches to weeks or months. Age shows as "4 yr 9 mo", or "8 mo" under one year. An approximate birthday adds "about": "about 1 yr 4 mo".</p>
+  <p class="note">The ledger sorts by due date, oldest first. Two items with the same date sort by pet name.</p>
+</section>
+
+<section id="copy">
+  <h2>Headline copy</h2>
+  <p>The headline names the state. Overdue wins over due today. Only the words "N overdue." use the accent. "Due today" uses ink.</p>
+  <table class="spec">
+    <tr><th>State</th><th>Headline</th><th>Line under it</th></tr>
+    <tr><td>Open items, none overdue</td><td>Next: Kiri’s FVRCP booster, 28 Dec 2026 (in 8 days).</td><td>5 more due in the next 72 days.</td></tr>
+    <tr><td>1 overdue</td><td><strong>1 overdue.</strong> Pepper’s dewormer was due 17 Dec 2026.</td><td>5 more due in the next 72 days.</td></tr>
+    <tr><td>2 or more overdue</td><td><strong>2 overdue.</strong> The oldest is Pepper’s dewormer, due 17 Dec 2026.</td><td>4 more due in the next 72 days.</td></tr>
+    <tr><td>Something due today</td><td>Due today: Kiri’s FVRCP booster.</td><td>5 more due in the next 72 days.</td></tr>
+    <tr><td>Nothing due</td><td>Nothing due.</td><td>All 3 cats are up to date.</td></tr>
+  </table>
+  <h3 style="font:700 1.15rem var(--pp-font-display);margin:2rem 0 .5rem">Order of pet cards</h3>
+  <p>Pet cards sort by the next open due date, oldest first. Two pets with the same date sort by name. Pets with nothing open come last, sorted by name. When nothing is due for any pet, all cards sort by name.</p>
+</section>
+
+<section id="phone">
+  <h2>Home on a phone</h2>
+  <p>The page is 390 px wide. The headline and the first ledger rows fill the first screen. The owner reads the answer without a scroll. Pet cards follow. The "Log a record" button stays at the thumb.</p>
+  <div class="stage">
+    <figure style="margin:0">
+      <div class="phone">
+        <div class="pp-screen">
+          <header class="pp-top">
+            <span class="pp-mark">Paw Pages</span>
+            <div class="pp-actions"><a class="pp-btn pp-btn-icon" href="#actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</a></div>
+          </header>
+          <div class="pp-status">
+            <h1><span class="pp-overdue">1 overdue.</span> Pepper’s dewormer was due <span class="pp-nowrap">17 Dec 2026</span>.</h1>
+            <p>5 more due in the next 72 days.</p>
+          </div>
+          <div class="pp-body">
+            <section aria-labelledby="l1">
+              <h2 class="pp-h2" id="l1">Due <small>oldest first</small></h2>
+              <ol class="pp-ledger">
+                <li class="pp-row is-overdue"><span class="pp-photo slate" aria-hidden="true">P</span><div><div class="pp-row-what">Profender</div><div class="pp-row-who">Pepper · Dewormer</div></div><div class="pp-row-when"><span class="pp-date">17 Dec 2026</span><span class="pp-rel">3 days overdue</span></div></li>
+                <li class="pp-row"><span class="pp-photo moss" aria-hidden="true">K</span><div><div class="pp-row-what">FVRCP booster</div><div class="pp-row-who">Kiri · Vaccination</div></div><div class="pp-row-when"><span class="pp-date">28 Dec 2026</span><span class="pp-rel">in 8 days</span></div></li>
+                <li class="pp-row"><span class="pp-photo moss" aria-hidden="true">K</span><div><div class="pp-row-what">Milbemax</div><div class="pp-row-who">Kiri · Dewormer</div></div><div class="pp-row-when"><span class="pp-date">14 Jan 2027</span><span class="pp-rel">in 25 days</span></div></li>
+                <li class="pp-row"><span class="pp-photo" aria-hidden="true">M</span><div><div class="pp-row-what">Milbemax</div><div class="pp-row-who">Mochi · Dewormer</div></div><div class="pp-row-when"><span class="pp-date">14 Jan 2027</span><span class="pp-rel">in 25 days</span></div></li>
+                <li class="pp-row"><span class="pp-photo slate" aria-hidden="true">P</span><div><div class="pp-row-what">FVRCP booster</div><div class="pp-row-who">Pepper · Vaccination</div></div><div class="pp-row-when"><span class="pp-date">10 Feb 2027</span><span class="pp-rel">in 52 days</span></div></li>
+                <li class="pp-row"><span class="pp-photo" aria-hidden="true">M</span><div><div class="pp-row-what">Rabies</div><div class="pp-row-who">Mochi · Vaccination</div></div><div class="pp-row-when"><span class="pp-date">2 Mar 2027</span><span class="pp-rel">in 72 days</span></div></li>
+              </ol>
+            </section>
+            <section aria-labelledby="p1">
+              <h2 class="pp-h2" id="p1">Pets</h2>
+              <div class="pp-pets">
+                <a class="pp-pet is-overdue" href="#phone"><span class="pp-photo slate" aria-hidden="true">P</span><div><div class="pp-pet-name">Pepper</div><div class="pp-pet-age">about 1 yr 4 mo</div><div class="pp-pet-next"><b>Dewormer</b> · 17 Dec 2026<span class="pp-rel">3 days overdue</span></div></div></a>
+                <a class="pp-pet" href="#phone"><span class="pp-photo moss" aria-hidden="true">K</span><div><div class="pp-pet-name">Kiri</div><div class="pp-pet-age">7 yr 1 mo</div><div class="pp-pet-next"><b>Vaccination</b> · 28 Dec 2026<span class="pp-rel">in 8 days</span></div></div></a>
+                <a class="pp-pet" href="#phone"><span class="pp-photo" aria-hidden="true">M</span><div><div class="pp-pet-name">Mochi</div><div class="pp-pet-age">4 yr 9 mo</div><div class="pp-pet-next"><b>Dewormer</b> · 14 Jan 2027<span class="pp-rel">in 25 days</span></div></div></a>
+                <a class="pp-add" href="#phone">Add pet</a>
+              </div>
+            </section>
+          </div>
+          <div class="pp-fab"><a class="pp-btn pp-btn-primary" href="#phone">Log a record</a></div>
+        </div>
+      </div>
+      <figcaption class="cap">Phone, 390 px. One overdue item.</figcaption>
+    </figure>
+
+    <figure style="margin:0">
+      <div class="phone">
+        <div class="pp-screen">
+          <header class="pp-top">
+            <span class="pp-mark">Paw Pages</span>
+            <div class="pp-actions"><a class="pp-btn pp-btn-icon" href="#actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</a></div>
+          </header>
+          <div class="pp-status">
+            <h1>Nothing due.</h1>
+            <p>All 3 cats are up to date.</p>
+          </div>
+          <div class="pp-body">
+            <section aria-labelledby="p2">
+              <h2 class="pp-h2" id="p2">Pets</h2>
+              <div class="pp-pets">
+                <a class="pp-pet" href="#phone"><span class="pp-photo moss" aria-hidden="true">K</span><div><div class="pp-pet-name">Kiri</div><div class="pp-pet-age">7 yr 1 mo</div><div class="pp-pet-last">Last: FVRCP booster, 18 Dec 2026</div></div></a>
+                <a class="pp-pet" href="#phone"><span class="pp-photo" aria-hidden="true">M</span><div><div class="pp-pet-name">Mochi</div><div class="pp-pet-age">4 yr 9 mo</div><div class="pp-pet-last">Last: Rabies, 2 Dec 2026</div></div></a>
+                <a class="pp-pet" href="#phone"><span class="pp-photo slate" aria-hidden="true">P</span><div><div class="pp-pet-name">Pepper</div><div class="pp-pet-age">about 1 yr 4 mo</div><div class="pp-pet-last">Last: Profender, 19 Dec 2026</div></div></a>
+                <a class="pp-add" href="#phone">Add pet</a>
+              </div>
+            </section>
+          </div>
+          <div class="pp-fab"><a class="pp-btn pp-btn-primary" href="#phone">Log a record</a></div>
+        </div>
+      </div>
+      <figcaption class="cap">Phone, 390 px. Nothing due. No accent anywhere.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="desktop">
+  <h2>Home on a desktop</h2>
+  <p>The page is 1280 px wide. The ledger takes the wide left column. Pets sit in a narrow right column. All three actions move to the top bar. The fixed bottom button is gone. The second frame shows the nothing-due state.</p>
+  <div class="stage wide">
+    <div class="desk-scroll">
+    <div class="desk">
+      <div class="desk-bar"><i></i><i></i><i></i>&nbsp; Paw Pages</div>
+      <div class="pp-screen">
+        <header class="pp-top">
+          <span class="pp-mark">Paw Pages</span>
+          <div class="pp-actions">
+            <a class="pp-btn" href="#actions">Calendar</a>
+            <a class="pp-btn" href="#desktop">Add pet</a>
+            <a class="pp-btn pp-btn-primary" href="#desktop">Log a record</a>
+          </div>
+        </header>
+        <div class="pp-status">
+          <h1><span class="pp-overdue">1 overdue.</span> Pepper’s dewormer was due <span class="pp-nowrap">17 Dec 2026</span>.</h1>
+          <p>5 more due in the next 72 days.</p>
+        </div>
+        <div class="pp-body">
+          <section aria-labelledby="l2">
+            <h2 class="pp-h2" id="l2">Due <small>oldest first</small></h2>
+            <ol class="pp-ledger">
+              <li class="pp-row is-overdue"><span class="pp-photo slate" aria-hidden="true">P</span><div><div class="pp-row-what">Profender</div><div class="pp-row-who">Pepper · Dewormer</div></div><div class="pp-row-when"><span class="pp-date">17 Dec 2026</span><span class="pp-rel">3 days overdue</span></div></li>
+              <li class="pp-row"><span class="pp-photo moss" aria-hidden="true">K</span><div><div class="pp-row-what">FVRCP booster</div><div class="pp-row-who">Kiri · Vaccination</div></div><div class="pp-row-when"><span class="pp-date">28 Dec 2026</span><span class="pp-rel">in 8 days</span></div></li>
+              <li class="pp-row"><span class="pp-photo moss" aria-hidden="true">K</span><div><div class="pp-row-what">Milbemax</div><div class="pp-row-who">Kiri · Dewormer</div></div><div class="pp-row-when"><span class="pp-date">14 Jan 2027</span><span class="pp-rel">in 25 days</span></div></li>
+              <li class="pp-row"><span class="pp-photo" aria-hidden="true">M</span><div><div class="pp-row-what">Milbemax</div><div class="pp-row-who">Mochi · Dewormer</div></div><div class="pp-row-when"><span class="pp-date">14 Jan 2027</span><span class="pp-rel">in 25 days</span></div></li>
+              <li class="pp-row"><span class="pp-photo slate" aria-hidden="true">P</span><div><div class="pp-row-what">FVRCP booster</div><div class="pp-row-who">Pepper · Vaccination</div></div><div class="pp-row-when"><span class="pp-date">10 Feb 2027</span><span class="pp-rel">in 52 days</span></div></li>
+              <li class="pp-row"><span class="pp-photo" aria-hidden="true">M</span><div><div class="pp-row-what">Rabies</div><div class="pp-row-who">Mochi · Vaccination</div></div><div class="pp-row-when"><span class="pp-date">2 Mar 2027</span><span class="pp-rel">in 72 days</span></div></li>
+            </ol>
+          </section>
+          <section aria-labelledby="p3">
+            <h2 class="pp-h2" id="p3">Pets</h2>
+            <div class="pp-pets">
+              <a class="pp-pet is-overdue" href="#desktop"><span class="pp-photo slate" aria-hidden="true">P</span><div><div class="pp-pet-name">Pepper</div><div class="pp-pet-age">about 1 yr 4 mo</div><div class="pp-pet-next"><b>Dewormer</b> · 17 Dec 2026<span class="pp-rel">3 days overdue</span></div></div></a>
+              <a class="pp-pet" href="#desktop"><span class="pp-photo moss" aria-hidden="true">K</span><div><div class="pp-pet-name">Kiri</div><div class="pp-pet-age">7 yr 1 mo</div><div class="pp-pet-next"><b>Vaccination</b> · 28 Dec 2026<span class="pp-rel">in 8 days</span></div></div></a>
+              <a class="pp-pet" href="#desktop"><span class="pp-photo" aria-hidden="true">M</span><div><div class="pp-pet-name">Mochi</div><div class="pp-pet-age">4 yr 9 mo</div><div class="pp-pet-next"><b>Dewormer</b> · 14 Jan 2027<span class="pp-rel">in 25 days</span></div></div></a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    </div>
+    <p class="cap">Desktop, drawn at 1280 px and shown at 85%. Scroll sideways if your window is narrower.</p>
+  </div>
+  <div class="stage wide" style="margin-top:1.5rem">
+    <div class="desk-scroll">
+    <div class="desk">
+      <div class="desk-bar"><i></i><i></i><i></i>&nbsp; Paw Pages</div>
+      <div class="pp-screen">
+        <header class="pp-top">
+          <span class="pp-mark">Paw Pages</span>
+          <div class="pp-actions">
+            <a class="pp-btn" href="#actions">Calendar</a>
+            <a class="pp-btn" href="#desktop">Add pet</a>
+            <a class="pp-btn pp-btn-primary" href="#desktop">Log a record</a>
+          </div>
+        </header>
+        <div class="pp-status">
+          <h1>Nothing due.</h1>
+          <p>All 3 cats are up to date.</p>
+        </div>
+        <div class="pp-body pp-body-one">
+          <section aria-labelledby="p4">
+            <h2 class="pp-h2" id="p4">Pets</h2>
+            <div class="pp-pets">
+              <a class="pp-pet" href="#desktop"><span class="pp-photo moss" aria-hidden="true">K</span><div><div class="pp-pet-name">Kiri</div><div class="pp-pet-age">7 yr 1 mo</div><div class="pp-pet-last">Last: FVRCP booster, 18 Dec 2026</div></div></a>
+              <a class="pp-pet" href="#desktop"><span class="pp-photo" aria-hidden="true">M</span><div><div class="pp-pet-name">Mochi</div><div class="pp-pet-age">4 yr 9 mo</div><div class="pp-pet-last">Last: Rabies, 2 Dec 2026</div></div></a>
+              <a class="pp-pet" href="#desktop"><span class="pp-photo slate" aria-hidden="true">P</span><div><div class="pp-pet-name">Pepper</div><div class="pp-pet-age">about 1 yr 4 mo</div><div class="pp-pet-last">Last: Profender, 19 Dec 2026</div></div></a>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+    </div>
+    <p class="cap">Desktop, nothing due. No accent anywhere.</p>
+  </div>
+</section>
+
+<section id="actions">
+  <h2>Where actions live</h2>
+  <table class="spec">
+    <tr><th>Action</th><th>Phone</th><th>Desktop</th></tr>
+    <tr><td>Log a record</td><td>Primary button, fixed at the bottom of the screen</td><td>Primary button, top bar, far right</td></tr>
+    <tr><td>Calendar</td><td>Button with icon, top bar, right</td><td>Secondary button, top bar</td></tr>
+    <tr><td>Add pet</td><td>Dashed tile at the end of the pet list</td><td>Secondary button, top bar</td></tr>
+  </table>
+  <p>Calendar opens the page with "Subscribe in calendar" and "Copy link". That page belongs to a later ticket. Log a record opens the same form from home as from a pet page.</p>
+</section>
+
+<section id="lift">
+  <h2>For ticket 05</h2>
+  <p>Copy the <code>:root</code> block at the top of the first <code>&lt;style&gt;</code> into the app's global CSS. Copy the <code>.pp-*</code> rules as a starting point for components. Keep the token names.</p>
+  <ul>
+    <li>Use only <code>var(--pp-…)</code> values in components.</li>
+    <li>Never use <code>--pp-accent</code> outside an overdue state.</li>
+    <li>The layout switches at 760 px wide. This file uses a container query so both frames fit on one page. The app may use a media query at the same width.</li>
+    <li>Photos are placeholders: an initial on a tint. Ticket 06 replaces them with the uploaded photo at the same size and radius.</li>
+  </ul>
+</section>
+</main>
+</div>
+</body>
+</html>
