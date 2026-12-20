@@ -1,7 +1,42 @@
 <script lang="ts">
   let { data } = $props();
+  const tints = ['', 'slate', 'moss'];
+  const tint = (name: string) => tints[name.codePointAt(0)! % 3];
 </script>
 
-<h1>Paw Pages</h1>
-<p>Signed in as {data.name}.</p>
-<form method="POST" action="?/signOut"><button>Sign out</button></form>
+<svelte:head><title>Paw Pages</title></svelte:head>
+
+<div class="pp-status">
+  {#if data.pets.length === 0}
+    <h1>Welcome, {data.name}.</h1>
+    <p>No pets yet.</p>
+  {:else}
+    <h1>Nothing due.</h1>
+    <p>{data.pets.length === 1 ? 'Your pet is up to date.' : `All ${data.pets.length} pets are up to date.`}</p>
+  {/if}
+</div>
+
+<div class="pp-body">
+  <section aria-labelledby="pets">
+    <h2 class="pp-h2" id="pets">Pets</h2>
+    {#if data.pets.length === 0}
+      <div class="pp-empty">
+        <p>Add your first pet to start keeping its records in one place.</p>
+        <a class="pp-btn pp-btn-primary" href="/pets/new">Add pet</a>
+      </div>
+    {:else}
+      <div class="pp-pets">
+        {#each data.pets as pet (pet.id)}
+          <article class="pp-pet">
+            <span class="pp-photo {tint(pet.name)}" aria-hidden="true">{[...pet.name.trim()][0].toUpperCase()}</span>
+            <div>
+              <div class="pp-pet-name">{pet.name}</div>
+              {#if pet.age}<div class="pp-pet-age">{pet.age}</div>{/if}
+            </div>
+          </article>
+        {/each}
+        <a class="pp-add" href="/pets/new">Add pet</a>
+      </div>
+    {/if}
+  </section>
+</div>
