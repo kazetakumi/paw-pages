@@ -9,13 +9,11 @@ export const actions: Actions = {
   default: async ({ request, cookies, url }) => {
     const email = String(((await request.formData()).get('email')) ?? '').trim();
     if (!email) return fail(400, { email, error: 'Enter your email.' });
-    let error: string | undefined;
     try {
-      error = await requestReset(cookies, url.origin, email);
+      await requestReset(cookies, url.origin, email);
     } catch {
-      error = 'Reset is unavailable, try again.';
+      return fail(503, { email, error: 'Reset is unavailable, try again.' });
     }
-    if (error) return fail(503, { email, error });
     return { sent: true };
   }
 };
