@@ -17,7 +17,7 @@
     </label>
     <div class="pp-form-actions">
       <button class="pp-btn pp-btn-primary">Save photo</button>
-      <a class="pp-btn" href="/">Cancel</a>
+      <a class="pp-btn" href="/pets/{data.id}">Cancel</a>
     </div>
   </form>
 </div>

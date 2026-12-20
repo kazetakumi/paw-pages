@@ -24,7 +24,8 @@
   <p><a class="pp-back" href="/">All pets</a></p>
   <div class="pp-pet-head">
     {#if pet.photo}
-      <img class="pp-photo pp-photo-head" src="/photos/{pet.id}?v={encodeURIComponent(pet.photo)}" alt="Photo of {pet.name}" />
+      <img class="pp-photo pp-photo-head" src="/photos/{pet.id}?v={encodeURIComponent(pet.photo)}" alt="Photo of {pet.name}" onerror={(e) => { e.currentTarget.hidden = true; (e.currentTarget.nextElementSibling as HTMLElement).hidden = false; }} />
+      <span class="pp-photo pp-photo-head {tints[pet.name.codePointAt(0)! % 3]}" aria-hidden="true" hidden>{[...pet.name.trim()][0].toUpperCase()}</span>
     {:else}
       <span class="pp-photo pp-photo-head {tints[pet.name.codePointAt(0)! % 3]}" aria-hidden="true">{[...pet.name.trim()][0].toUpperCase()}</span>
     {/if}

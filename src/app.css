@@ -143,3 +143,6 @@ img.pp-photo, .pp-photo-large { object-fit: cover; }
 @media (min-width: 760px) { .pp-fab-mobile { display: none; } }
 .pp-pet-head { display: flex; align-items: center; gap: var(--pp-space-4); }
 .pp-photo-head { width: 80px; height: 100px; font-size: var(--pp-text-xl); }
+.pp-photo[hidden] { display: none; }
+.pp-choose { display: grid; gap: var(--pp-space-3); }
+@media (min-width: 760px) { .pp-choose { grid-template-columns: repeat(3, 1fr); } }
