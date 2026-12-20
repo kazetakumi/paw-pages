@@ -29,12 +29,13 @@
         {#each data.pets as pet (pet.id)}
           <article class="pp-pet">
             {#if pet.photo}
-              <img class="pp-photo" src="/photos/{pet.id}?v={encodeURIComponent(pet.photo)}" alt="" loading="lazy" />
+              <img class="pp-photo" src="/photos/{pet.id}?v={encodeURIComponent(pet.photo)}" alt="" loading="lazy" onerror={(e) => { e.currentTarget.hidden = true; (e.currentTarget.nextElementSibling as HTMLElement).hidden = false; }} />
+              <span class="pp-photo {tint(pet.name)}" aria-hidden="true" hidden>{[...pet.name.trim()][0].toUpperCase()}</span>
             {:else}
               <span class="pp-photo {tint(pet.name)}" aria-hidden="true">{[...pet.name.trim()][0].toUpperCase()}</span>
             {/if}
             <div>
-              <div class="pp-pet-name">{pet.name}</div>
+              <div class="pp-pet-name"><a class="pp-pet-link" href="/pets/{pet.id}">{pet.name}</a></div>
               {#if pet.age}<div class="pp-pet-age">{pet.age}</div>{/if}
             </div>
           </article>
@@ -44,3 +45,7 @@
     {/if}
   </section>
 </div>
+
+{#if data.pets.length}
+  <div class="pp-fab pp-fab-mobile"><a class="pp-btn pp-btn-primary" href="/log">Log a record</a></div>
+{/if}

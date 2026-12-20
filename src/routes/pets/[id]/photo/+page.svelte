@@ -4,7 +4,10 @@
 
 <svelte:head><title>Photo of {data.name} · Paw Pages</title></svelte:head>
 
-<div class="pp-status"><h1>Photo of {data.name}</h1></div>
+<div class="pp-status">
+  <p><a class="pp-back" href="/pets/{data.id}">Back to {data.name}</a></p>
+  <h1>Photo of {data.name}</h1>
+</div>
 <div class="pp-body">
   <form class="pp-form" method="POST" enctype="multipart/form-data">
     {#if data.photo}<img class="pp-photo-large" src="/photos/{data.id}?v={encodeURIComponent(data.photo)}" alt="Current photo of {data.name}" />{/if}
@@ -14,7 +17,7 @@
     </label>
     <div class="pp-form-actions">
       <button class="pp-btn pp-btn-primary">Save photo</button>
-      <a class="pp-btn" href="/">Cancel</a>
+      <a class="pp-btn" href="/pets/{data.id}">Cancel</a>
     </div>
   </form>
 </div>

@@ -1,11 +1,11 @@
 import { fail, redirect, type Actions } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
+import { len, realDate } from '#lib/date';
 import { accessToken } from '#lib/server/session';
 import { deletePhoto, readPhoto, uploadPhoto } from '#lib/server/photos';
 
 const slugify = (name: string) =>
   name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'pet';
-const len = (s: string) => [...s].length;
 const suffix = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 
 export const actions: Actions = {
@@ -25,9 +25,7 @@ export const actions: Actions = {
     if (len(values.breed) > 60) errors.breed = 'Use 60 characters or fewer.';
     if (values.sex && values.sex !== 'male' && values.sex !== 'female') errors.sex = 'Choose male, female or leave it empty.';
     if (values.dob) {
-      const real = /^\d{4}-\d{2}-\d{2}$/.test(values.dob) && new Date(values.dob + 'T00:00:00Z').toISOString().startsWith(values.dob);
-      if (!real) errors.dob = 'Enter a real date.';
-      else if (values.dob < '0001-01-01') errors.dob = 'Enter a real date.';
+      if (!realDate(values.dob)) errors.dob = 'Enter a real date.';
       else if (values.dob > today) errors.dob = 'Date of birth cannot be in the future.';
     } else if (values.approx) errors.dob = 'Enter a date of birth, or clear "approximate".';
     const photo = await readPhoto(f.get('photo'));
