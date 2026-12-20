@@ -71,6 +71,8 @@ h1, h2 { font-family: var(--pp-font-display); }
 .pp-h2 { display: flex; align-items: baseline; justify-content: space-between; margin: 0 0 var(--pp-space-3); font: 700 var(--pp-text-lg)/1.2 var(--pp-font-display); }
 
 .pp-photo { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--pp-radius-s); font: 700 var(--pp-text-base) var(--pp-font-display); color: var(--pp-ink); background: var(--pp-pet-sand); flex: none; }
+img.pp-photo, .pp-photo-large { object-fit: cover; }
+.pp-photo-large { width: 100%; max-width: 20rem; aspect-ratio: 4 / 5; border-radius: var(--pp-radius-m); }
 .pp-photo.slate { background: var(--pp-pet-slate); }
 .pp-photo.moss { background: var(--pp-pet-moss); }
 

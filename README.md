@@ -16,7 +16,7 @@ cp .env.example .env     # then fill in the values
 npm run dev -- --port 5181
 ```
 
-Build and run: `npm run build`, then `PORT=5181 npm start`. `npm start` reads `.env`.
+Build and run: `npm run build`, then `PORT=5181 npm start`. `npm start` reads `.env`. Set `BODY_SIZE_LIMIT=6M` in production; the default of 512K blocks photo uploads over that size.
 
 `DATABASE_URL` must be an IPv4-reachable Postgres URL on port 5432. The Supabase direct host is IPv6 only. On a network without IPv6, use the session pooler URL (`postgres.<ref>` user, port 5432).
 
