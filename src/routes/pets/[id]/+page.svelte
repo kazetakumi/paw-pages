@@ -2,7 +2,8 @@
   import { showDate } from '#lib/date';
   import DueList from '../../../lib/DueList.svelte';
   const tints = ['', 'slate', 'moss'];
-  let { data } = $props();
+  let { data, form } = $props();
+  const reasons = { passed_away: 'Passed away', rehomed: 'Rehomed', other: 'Other' } as const;
   const pet = $derived(data.pet);
   const sections = $derived([
     { id: 'vaccinations', title: 'Vaccinations', rows: data.vaccinations, empty: 'No vaccinations logged.' },
@@ -16,7 +17,7 @@
   <li class="pp-record">
     <div class="pp-record-name">{r.title}</div>
     <p>{label} {showDate(r.given)}{#if r.due}{' · '}{#if r.closed}Due {showDate(r.due)} · done{:else}Next due {showDate(r.due)}{/if}{/if}</p>
-    {#if r.due && !r.closed}
+    {#if r.due && !r.closed && !pet.archived}
       <form method="POST" action="?/done"><input type="hidden" name="id" value={r.id} /><button class="pp-btn" aria-label="Mark {r.title} done">Mark done</button></form>
     {/if}
     {#if r.kind}<a class="pp-btn" href="/records/{r.id}/edit" aria-label="Edit {r.title}">Edit</a>{/if}
@@ -39,7 +40,10 @@
       <a class="pp-back" href="/pets/{pet.id}/photo">{pet.photo ? 'Change photo' : 'Add photo'}</a>
     </div>
   </div>
-  {#if pet.archived}<p>Archived. History is kept.</p>{/if}
+  {#if pet.archived}
+    <p>Archived{pet.reason ? ` · ${reasons[pet.reason as keyof typeof reasons]}` : ''}. {pet.name}’s history is kept here.</p>
+    <form method="POST" action="?/restore"><button class="pp-btn">Restore {pet.name}</button></form>
+  {/if}
 </div>
 
 <div class="pp-body">
@@ -62,7 +66,10 @@
     </dl>
   </section>
 
-  <div><a class="pp-btn pp-btn-primary" href="/pets/{pet.id}/log">Log a record</a></div>
+  <div>
+    {#if !pet.archived}<a class="pp-btn pp-btn-primary" href="/pets/{pet.id}/log">Log a record</a>{/if}
+    <a class="pp-btn" href="/pets/{pet.id}/edit">Edit pet</a>
+  </div>
 
   {#each sections as s (s.id)}
     <section aria-labelledby={s.id}>
@@ -80,5 +87,24 @@
       <h2 class="pp-h2" id="other">Other records</h2>
       <ul class="pp-records">{#each data.other as r (r.id)}{@render row(r, 'On')}{/each}</ul>
     </section>
+  {/if}
+
+  {#if !pet.archived}
+    <details class="pp-delete" open={!!form?.archiveError}>
+      <summary class="pp-btn">Archive pet</summary>
+      <form method="POST" action="?/archive">
+        <p class="pp-note">Archiving keeps {pet.name}’s history and photo. {pet.name} leaves home, the due list and the calendar feed. You can restore {pet.name} later.</p>
+        <label class="pp-field">Reason
+          <select name="reason" required aria-invalid={!!form?.archiveError}>
+            <option value="">Choose a reason</option>
+            <option value="passed_away">Passed away</option>
+            <option value="rehomed">Rehomed</option>
+            <option value="other">Other</option>
+          </select>
+          {#if form?.archiveError}<span class="pp-error pp-error-field" role="alert">{form.archiveError}</span>{/if}
+        </label>
+        <button class="pp-btn">Archive {pet.name}</button>
+      </form>
+    </details>
   {/if}
 </div>

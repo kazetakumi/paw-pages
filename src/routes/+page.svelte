@@ -74,6 +74,10 @@
   </section>
 </div>
 
+{#if data.archived}
+  <p class="pp-body"><a class="pp-back" href="/pets/archived">Archived pets ({data.archived})</a></p>
+{/if}
+
 {#if data.pets.length}
   <div class="pp-fab pp-fab-mobile"><a class="pp-btn pp-btn-primary" href="/log">Log a record</a></div>
 {/if}
