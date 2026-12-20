@@ -62,6 +62,7 @@
   <h3>Sign-in and account</h3>
   <ol>
     <li>As an owner, I want to sign up with my email and a password, so that my records belong only to me.</li>
+    <li>As an owner, I want to confirm my email from a link in my inbox before I can sign in, so that nobody signs up with my address.</li>
     <li>As an owner, I want to sign in with my existing Paw Pages account, so that my pets and records from v2 are still there.</li>
     <li>As an owner, I want to stay signed in on my phone, so that I do not type my password each time.</li>
     <li>As an owner, I want to sign out, so that nobody else on a shared device can see my pets.</li>
@@ -70,7 +71,7 @@
     <li>As an owner, I want every page except sign-in to require a session, so that my records stay private.</li>
   </ol>
   <h3>Pet profiles</h3>
-  <ol start="8">
+  <ol start="9">
     <li>As an owner, I want to add a pet with a name and species, so that I can start its record.</li>
     <li>As an owner, I want to add a photo of my pet, so that I can tell my 3 cats apart at a glance.</li>
     <li>As an owner, I want to take the photo with my phone camera or pick one from my gallery, so that adding a photo is quick.</li>
@@ -85,7 +86,7 @@
     <li>As an owner, I want a clear first screen when I have no pets, so that I know the first step is to add one.</li>
   </ol>
   <h3>Logging records</h3>
-  <ol start="20">
+  <ol start="21">
     <li>As an owner, I want to log a vaccination for a pet, so that the record is safe if the paper card is lost.</li>
     <li>As an owner, I want to log a deworming for a pet, so that I track it apart from vaccinations.</li>
     <li>As an owner, I want to enter the date it was given, so that the history is accurate.</li>
@@ -104,7 +105,7 @@
     <li>As an owner, I want to delete a record, so that I can remove one I logged by mistake.</li>
   </ol>
   <h3>Due dates</h3>
-  <ol start="36">
+  <ol start="37">
     <li>As an owner, I want logging a new dose to offer to close the open due date of the same kind for that pet, so that I do not close it by hand.</li>
     <li>As an owner, I want the due date with the same name to be ticked by default, so that the common case needs no extra tap.</li>
     <li>As an owner, I want to untick a due date in that offer, so that a rabies dose does not close the FVRCP due date.</li>
@@ -112,7 +113,7 @@
     <li>As an owner, I want a closed due date to leave the home screen and the calendar feed, so that I only see what is still open.</li>
   </ol>
   <h3>Home screen</h3>
-  <ol start="41">
+  <ol start="42">
     <li>As an owner, I want to see all my pets on one screen, so that I know the state of all 3 cats at once.</li>
     <li>As an owner, I want the open due items sorted by date, oldest first, so that the most urgent item is at the top.</li>
     <li>As an owner, I want overdue items flagged clearly, so that I see within 3 seconds what I missed.</li>
@@ -123,7 +124,7 @@
     <li>As an owner, I want the home screen to work well on a phone and on a desktop, so that I can use either.</li>
   </ol>
   <h3>Pet record page</h3>
-  <ol start="49">
+  <ol start="50">
     <li>As an owner, I want each pet to have a record page with its profile and full history, so that I can show it when a vet asks.</li>
     <li>As an owner, I want vaccinations and dewormings shown in separate sections, so that each is easy to scan.</li>
     <li>As an owner, I want each section sorted newest first, so that the latest dose is at the top.</li>
@@ -131,7 +132,7 @@
     <li>As an owner, I want records from v2 that are neither kind to appear under "Other records", so that no old data disappears.</li>
   </ol>
   <h3>Calendar</h3>
-  <ol start="54">
+  <ol start="55">
     <li>As an owner, I want one private calendar link for all my pets, so that I subscribe once.</li>
     <li>As an owner, I want a one-tap "Subscribe in calendar" button, so that my phone opens its calendar app for me.</li>
     <li>As an owner, I want a "Copy link" button, so that I can add the feed to Google Calendar on the web.</li>
@@ -144,7 +145,7 @@
     <li>As an owner, I want the feed to contain only pet names, dose names and dates, so that a leaked link exposes little.</li>
   </ol>
   <h3>Privacy and data</h3>
-  <ol start="64">
+  <ol start="65">
     <li>As an owner, I want no other owner to see my pets, records or photos, so that my data stays mine.</li>
     <li>As an owner, I want pet photos served only to me, so that a photo URL does not work for a stranger.</li>
     <li>As an owner, I want dates shown exactly as I entered them, so that a time zone never moves a due date by a day.</li>
@@ -172,9 +173,10 @@
     <li><strong>Migrations 0001–0013 are frozen.</strong> New ones start at 0014 and are additive only. Every new object carries the <code>pawpages_</code> prefix.</li>
   </ul>
 
-  <h3>Schema changes (migration 0014)</h3>
+  <h3>Schema changes (migrations 0014 and 0015)</h3>
   <ul>
     <li>Add a nullable <code>kind</code> column to <code>pawpages_entries</code>, with a check that allows only <code>vaccination</code> and <code>deworming</code>. Null means a v1 or v2 entry of another type. The v2 code still running in production never writes it, so the change is invisible to v2.</li>
+    <li>Migration 0014 belongs to ticket 07. Migration 0015 belongs to ticket 13. An applied migration is frozen, so the calendar feed objects go in their own migration.</li>
     <li>Add a table <code>pawpages_calendar_feeds</code>: one row per handler, holding a random unguessable token and its creation time. RLS lets a handler read, create and replace only their own row.</li>
     <li>Add a <code>security definer</code> function, <code>pawpages_calendar_feed(token)</code>, granted to <code>anon</code>. It returns the open due items of the token's handler: entry id, pet name, kind, title and due date. It returns nothing for an unknown token. This lets the feed endpoint run as <code>anon</code> with no session and without <code>service_role</code>.</li>
     <li>Add a partial index on <code>(pet_id, kind, title)</code> if suggestion queries need it. Decide after a measurement, not before.</li>
@@ -238,34 +240,24 @@ create table pawpages_calendar_feeds (
   </ul>
 
   <h2 id="testing">Testing decisions</h2>
-  <h3>What a good test is</h3>
+  <h3>No automated tests</h3>
+  <p>v3 has no test code: no Playwright, no unit tests. Every ticket is checked by hand in a real browser, against its acceptance criteria, by a tester agent with Claude in Chrome.</p>
+  <h3>How a ticket is tested</h3>
   <ul>
-    <li>A test drives the app the way the owner does, or fetches a URL the way a calendar app does. It asserts on what the owner sees or what the response contains.</li>
-    <li>No test mocks the database, a module or a component. A test that breaks when nothing observable changed is a bug in the test.</li>
-    <li>Work test-first, one vertical slice at a time: one test, then the code that passes it.</li>
+    <li>The implementer runs the app from its own worktree, on its own port, against <code>kaze-master-in</code>.</li>
+    <li>The tester agent opens the app in Chrome (profile <code>akhiljp.subscriptions</code>) and works through every acceptance criterion as the owner would. It checks each one on a phone-sized window and a desktop-sized window.</li>
+    <li>The tester reports pass or fail per criterion, with screenshots for each fail.</li>
+    <li>Only one tester uses Chrome at a time. Cookies are scoped to the host and not the port, so two apps on <code>localhost</code> would share a session cookie.</li>
+    <li>A ticket is done only when every criterion passes and the code review passes.</li>
   </ul>
-  <h3>The one seam</h3>
+  <h3>Test accounts and email</h3>
   <ul>
-    <li>Playwright drives the real SvelteKit server in a real browser.</li>
-    <li>The database is a throwaway local Postgres 17 at <code>localhost:5432</code>. Each run creates it, applies the Supabase shim and then every migration, and drops it at the end. RLS, views, constraints and the feed function are all live.</li>
-    <li>The shim provides the minimum Supabase surface: the <code>anon</code>, <code>authenticated</code> and <code>service_role</code> roles, <code>auth.users</code>, <code>auth.uid()</code>, and the <code>storage</code> schema with <code>storage.foldername</code>.</li>
-    <li>Supabase Auth and Supabase Storage are the only stubs. A small local HTTP stub answers their REST calls. Supabase itself is not under test.</li>
-    <li>Calendar tests fetch the feed URL with the test runner's HTTP client and parse the iCalendar text.</li>
+    <li>Email confirmation stays on in Supabase Auth.</li>
+    <li>Test accounts are Gmail plus-addresses on the owner's inbox, such as <code>akhiljp.subscriptions+pp-a@gmail.com</code>. The tester reads confirmation and reset emails with the Gmail connector.</li>
+    <li>Two long-lived test accounts, <code>+pp-a</code> and <code>+pp-b</code>, are created once and reused. The second account checks that one handler cannot see another handler's data.</li>
+    <li>Only the sign-up and reset tickets create new accounts. Supabase's built-in email allows only a few emails per hour, so testers keep emails to a minimum.</li>
+    <li>Calendar feeds are checked by fetching the feed URL and reading the iCalendar text, and by subscribing in a real calendar once at deploy.</li>
   </ul>
-  <h3>What gets tested</h3>
-  <ul>
-    <li>Sign-in, sign-out and the redirect when there is no session.</li>
-    <li>A second handler cannot see or change the first handler's pets, records or photos.</li>
-    <li>Add a pet, log a vaccination with a next due date, and see it on the home screen.</li>
-    <li>An overdue item sorts first and is flagged.</li>
-    <li>Logging the next dose closes the ticked due date only.</li>
-    <li>Name suggestions show past titles of the same kind only.</li>
-    <li>The feed lists exactly the open due items of unarchived pets. An unknown token gets no events. A reset token stops the old link.</li>
-    <li>A due date entered as a calendar date appears unchanged on screen and in the feed.</li>
-    <li>A v2 entry with no kind appears under "Other records".</li>
-  </ul>
-  <h3>Prior art</h3>
-  <p>v1 had a pytest suite against a real local Postgres with a Supabase shim. The shim design carries over. v2's screen tests used MSW at the network boundary. v3 does not reuse that seam.</p>
 
   <h2 id="out">Out of scope</h2>
   <ul>
@@ -285,7 +277,7 @@ create table pawpages_calendar_feeds (
 
   <h2 id="notes">Further notes</h2>
   <ul>
-    <li><strong>Shared production database.</strong> v2 still serves live traffic from <code>kaze-master-in</code>. Apply 0014 only under the additive rule. Iterate on the shape locally first, then write the migration once.</li>
+    <li><strong>Shared production database.</strong> <code>kaze-master-in</code> has no real users now: the owner is the only user of every app in it. Development and testing use it directly. Keep migrations additive anyway, because other apps share the database.</li>
     <li><strong>Words.</strong> Code and schema keep the domain term <code>handler</code>, because the table is <code>pawpages_handlers</code>. The UI speaks to the owner as "you" and says "owner" where a noun is needed. Rewrite <code>CONTEXT.md</code> to record this.</li>
     <li><strong>Calendar refresh.</strong> Apple Calendar refreshes a subscribed feed often. Google Calendar refreshes every 12 to 24 hours and may ignore <code>VALARM</code> in subscribed feeds. The instructions on <code>/calendar</code> say so.</li>
     <li><strong>Cleanup.</strong> Remove <code>web/</code>, <code>backend/</code>, <code>design/v2/</code>, <code>deploy/</code> and <code>start.py</code> on the branch. Keep <code>supabase/migrations/</code> and <code>dbschema/</code>. Rewrite <code>README.md</code> and <code>CONTEXT.md</code> for v3.</li>
