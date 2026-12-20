@@ -9,3 +9,4 @@
   <p><label>Password <input name="password" type="password" required autocomplete="current-password" /></label></p>
   <button>Sign in</button>
 </form>
+<p><a href="/sign-up">Sign up</a> · <a href="/reset-password">Forgot password?</a></p>
