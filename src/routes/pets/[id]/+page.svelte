@@ -1,5 +1,6 @@
 <script lang="ts">
   import { showDate } from '#lib/date';
+  import DueList from '../../../lib/DueList.svelte';
   const tints = ['', 'slate', 'moss'];
   let { data } = $props();
   const pet = $derived(data.pet);
@@ -41,6 +42,12 @@
 </div>
 
 <div class="pp-body">
+  {#if data.due.length}
+    <section aria-labelledby="due">
+      <h2 class="pp-h2" id="due">Due <small>oldest first</small></h2>
+      <DueList rows={data.due} pet={false} />
+    </section>
+  {/if}
   <section aria-labelledby="profile">
     <h2 class="pp-h2" id="profile">Profile</h2>
     <dl class="pp-profile">

@@ -15,3 +15,7 @@ export const realDate = (d: string) => {
   const t = new Date(d + 'T00:00:00Z');
   return !Number.isNaN(t.getTime()) && t.toISOString().startsWith(d);
 };
+
+/** Relative text for a due item, in days, from the view's days_until. */
+export const relative = (days: number) =>
+  days < 0 ? `${-days} ${days === -1 ? 'day' : 'days'} overdue` : days === 0 ? 'due today' : days === 1 ? 'tomorrow' : `in ${days} days`;

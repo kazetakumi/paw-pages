@@ -2,6 +2,7 @@ import { error, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
 import { UUID } from '#lib/server/photos';
 import { age } from '#lib/age';
+import { dueItems } from '#lib/server/due';
 
 
 export const load: ServerLoad = async ({ locals, params }) => {
@@ -17,10 +18,11 @@ export const load: ServerLoad = async ({ locals, params }) => {
       select id, kind, title, happened_on::text as given, due_on::text as due, due_closed_at is not null as closed, vet, note
       from pawpages_entries where pet_id = ${pet.id}
       order by happened_on desc, created_at desc`;
-    return { pet, entries };
+    const due = await dueItems(tx, pet.id);
+    return { pet, entries, due };
   });
   if (!res) error(404, 'Pet not found');
-  const { pet, entries } = res;
+  const { pet, entries, due } = res;
   const rows = entries.map((e) => ({
     id: e.id as string, kind: e.kind as string | null, title: e.title as string, given: e.given as string,
     due: e.due as string | null, closed: e.closed as boolean, vet: e.vet as string | null, note: e.note as string | null
@@ -31,6 +33,7 @@ export const load: ServerLoad = async ({ locals, params }) => {
       sex: pet.sex as string | null, dob: pet.dob as string | null, approx: pet.dob_is_approx as boolean,
       photo: pet.photo_path as string | null, archived: pet.archived as boolean, age: pet.dob ? age(pet.dob, pet.dob_is_approx, pet.today) : null
     },
+    due,
     vaccinations: rows.filter((r) => r.kind === 'vaccination'),
     dewormings: rows.filter((r) => r.kind === 'deworming'),
     other: rows.filter((r) => r.kind === null)
@@ -40,10 +43,11 @@ export const load: ServerLoad = async ({ locals, params }) => {
 export const actions: Actions = {
   done: async ({ request, locals, params }) => {
     if (!UUID.test(params.id!)) error(404, 'Pet not found');
-    const id = String((await request.formData()).get('id') ?? '');
+    const form = await request.formData();
+    const id = String(form.get('id') ?? '');
     if (UUID.test(id)) await asHandler(locals.handler!.claims, (tx) => tx`
       update pawpages_entries set due_closed_at = now()
       where id = ${id} and pet_id = ${params.id!} and due_on is not null and due_closed_at is null`);
-    redirect(303, `/pets/${params.id}`);
+    redirect(303, form.get('back') === 'home' ? '/' : `/pets/${params.id}`);
   }
 };
