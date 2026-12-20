@@ -6,7 +6,8 @@ const AUTH_PAGES = ['/auth/confirm', '/auth/recovery', '/sign-in', '/sign-up', '
 
 export const handle: Handle = async ({ event, resolve }) => {
   event.locals.handler = await getHandler(event.cookies);
-  const isAuthPage = AUTH_PAGES.includes(event.url.pathname);
+  const { pathname } = event.url;
+  const isAuthPage = AUTH_PAGES.includes(pathname) || pathname.startsWith('/cal/'); // /cal/ is the token feed, no session
   if (!event.locals.handler && !isAuthPage) redirect(303, '/sign-in');
   return resolve(event);
 };
