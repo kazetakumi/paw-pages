@@ -19,6 +19,7 @@
     {#if r.due && !r.closed}
       <form method="POST" action="?/done"><input type="hidden" name="id" value={r.id} /><button class="pp-btn">Mark done</button></form>
     {/if}
+    {#if r.kind}<a class="pp-btn" href="/records/{r.id}/edit">Edit</a>{/if}
     {#if r.vet}<p>{r.vet}</p>{/if}
     {#if r.note}<p>{r.note}</p>{/if}
   </li>
