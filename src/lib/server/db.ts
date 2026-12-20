@@ -10,7 +10,7 @@ type Tx = postgres.TransactionSql;
 export function asHandler<T>(claims: { sub: string; [key: string]: unknown }, fn: (tx: Tx) => Promise<T>): Promise<T> {
   return sql().begin(async (tx) => {
     await tx`set local role authenticated`;
-    await tx`select set_config('request.jwt.claims', ${JSON.stringify({ role: 'authenticated', ...claims })}, true)`;
+    await tx`select set_config('request.jwt.claims', ${JSON.stringify({ ...claims, role: 'authenticated' })}, true)`;
     return fn(tx);
   }) as Promise<T>;
 }

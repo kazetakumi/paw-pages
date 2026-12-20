@@ -5,11 +5,6 @@ node_modules/
 test-account.txt
 
 *.stackdump
-dist/
-.venv/
-__pycache__/
-.pytest_cache/
 *.tsbuildinfo
-backend/agent/logs/
 .svelte-kit/
 build/

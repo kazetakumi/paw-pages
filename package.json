@@ -3,10 +3,12 @@
   "version": "3.0.0",
   "private": true,
   "type": "module",
+  "imports": { "#lib/*": "./src/lib/*.ts" },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "start": "node --env-file=.env build"
+    "start": "node --env-file=.env build",
+    "check": "tsc --noEmit"
   },
   "devDependencies": {
     "@sveltejs/adapter-node": "^6.0.7",
