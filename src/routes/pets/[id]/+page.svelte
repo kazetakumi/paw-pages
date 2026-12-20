@@ -14,7 +14,10 @@
 {#snippet row(r: (typeof data.other)[number], label = 'Given')}
   <li class="pp-record">
     <div class="pp-record-name">{r.title}</div>
-    <p>{label} {showDate(r.given)}{#if r.due}{' · '}Next due {showDate(r.due)}{/if}</p>
+    <p>{label} {showDate(r.given)}{#if r.due}{' · '}{#if r.closed}Due {showDate(r.due)} · done{:else}Next due {showDate(r.due)}{/if}{/if}</p>
+    {#if r.due && !r.closed}
+      <form method="POST" action="?/done"><input type="hidden" name="id" value={r.id} /><button class="pp-btn">Mark done</button></form>
+    {/if}
     {#if r.vet}<p>{r.vet}</p>{/if}
     {#if r.note}<p>{r.note}</p>{/if}
   </li>
