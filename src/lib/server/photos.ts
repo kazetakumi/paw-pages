@@ -1,6 +1,7 @@
 import { SUPABASE_ANON_KEY, SUPABASE_URL } from '$app/env/private';
 import { randomUUID } from 'node:crypto';
 
+export const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const MAX_BYTES = 5 * 1024 * 1024; // bucket file_size_limit
 
 const object = (path: string, authenticated = false) =>

@@ -1,9 +1,8 @@
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
 import { accessToken } from '#lib/server/session';
-import { deletePhoto, readPhoto, uploadPhoto } from '#lib/server/photos';
+import { UUID, deletePhoto, readPhoto, uploadPhoto } from '#lib/server/photos';
 
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const find = (locals: App.Locals, id: string) =>
   UUID.test(id) ? asHandler(locals.handler!.claims, (tx) => tx`select id, name, photo_path from pawpages_pets where id = ${id}`).then(([p]) => p) : undefined;
 
