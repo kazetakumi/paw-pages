@@ -1,0 +1,48 @@
+import { fail, redirect, type Actions } from '@sveltejs/kit';
+import { asHandler } from '#lib/server/db';
+import { todayString } from '#lib/age';
+
+const slugify = (name: string) =>
+  name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'pet';
+const suffix = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
+
+export const actions: Actions = {
+  default: async ({ request, locals }) => {
+    const handler = locals.handler!;
+    const f = await request.formData();
+    const s = (k: string) => String(f.get(k) ?? '').trim();
+    const values = { name: s('name'), species: s('species'), breed: s('breed'), sex: s('sex'), dob: s('dob'), approx: f.get('approx') === 'on' };
+
+    const errors: Record<string, string> = {};
+    if (!values.name) errors.name = 'Enter a name.';
+    else if (values.name.length > 60) errors.name = 'Use 60 characters or fewer.';
+    if (!values.species) errors.species = 'Enter a species.';
+    else if (values.species.length > 40) errors.species = 'Use 40 characters or fewer.';
+    if (values.breed.length > 60) errors.breed = 'Use 60 characters or fewer.';
+    if (values.sex && values.sex !== 'male' && values.sex !== 'female') errors.sex = 'Choose male, female or leave it empty.';
+    if (values.dob) {
+      const real = /^\d{4}-\d{2}-\d{2}$/.test(values.dob) && new Date(values.dob + 'T00:00:00Z').toISOString().startsWith(values.dob);
+      if (!real) errors.dob = 'Enter a real date.';
+      else if (values.dob > todayString()) errors.dob = 'Date of birth cannot be in the future.';
+    } else if (values.approx) errors.dob = 'Enter a date of birth, or clear "approximate".';
+    if (Object.keys(errors).length) return fail(400, { values, errors });
+
+    const insert = () =>
+      asHandler(handler.claims, (tx) => tx`
+        insert into pawpages_pets (handler_id, name, species, breed, sex, date_of_birth, dob_is_approx, slug)
+        values (${handler.id}, ${values.name}, ${values.species}, ${values.breed || null}, ${values.sex || null},
+                ${values.dob || null}, ${values.approx}, ${`${slugify(values.name)}-${suffix()}`})`);
+    try {
+      try {
+        await insert();
+      } catch (e) {
+        if ((e as { code?: string }).code !== '23505') throw e;
+        await insert(); // slug collision: retry once with a new suffix
+      }
+    } catch (e) {
+      if ((e as { code?: string }).code === '23514') return fail(400, { values, errors: { dob: 'Date of birth cannot be in the future.' } });
+      return fail(503, { values, errors: { form: 'The pet could not be saved. Try again.' } });
+    }
+    redirect(303, '/');
+  }
+};
