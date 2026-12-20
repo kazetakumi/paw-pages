@@ -2,6 +2,7 @@ import { error, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
 import { UUID } from '#lib/server/photos';
 import { age } from '#lib/age';
+import { dueRow } from '#lib/server/due';
 
 
 export const load: ServerLoad = async ({ locals, params }) => {
@@ -17,10 +18,14 @@ export const load: ServerLoad = async ({ locals, params }) => {
       select id, kind, title, happened_on::text as given, due_on::text as due, vet, note
       from pawpages_entries where pet_id = ${pet.id}
       order by happened_on desc, created_at desc`;
-    return { pet, entries };
+    const due = await tx`
+      select d.entry_id, d.pet_id, d.pet_name, d.title, d.due_on::text as due_on, d.days_until, d.is_overdue, e.kind
+      from pawpages_due_items d join pawpages_entries e on e.id = d.entry_id
+      where d.pet_id = ${pet.id} order by d.due_on, d.entry_id`;
+    return { pet, entries, due };
   });
   if (!res) error(404, 'Pet not found');
-  const { pet, entries } = res;
+  const { pet, entries, due } = res;
   const rows = entries.map((e) => ({
     id: e.id as string, kind: e.kind as string | null, title: e.title as string, given: e.given as string,
     due: e.due as string | null, vet: e.vet as string | null, note: e.note as string | null
@@ -31,6 +36,7 @@ export const load: ServerLoad = async ({ locals, params }) => {
       sex: pet.sex as string | null, dob: pet.dob as string | null, approx: pet.dob_is_approx as boolean,
       photo: pet.photo_path as string | null, archived: pet.archived as boolean, age: pet.dob ? age(pet.dob, pet.dob_is_approx, pet.today) : null
     },
+    due: due.map(dueRow),
     vaccinations: rows.filter((r) => r.kind === 'vaccination'),
     dewormings: rows.filter((r) => r.kind === 'deworming'),
     other: rows.filter((r) => r.kind === null)
