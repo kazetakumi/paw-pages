@@ -1,10 +1,13 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  let { v, errors, kind = $bindable(), title = $bindable(), ontitle, children }: {
+  let { v, errors, suggestions, kind = $bindable(), title = $bindable(), ontitle, children }: {
     v: { given: string; due: string; vet: string; note: string };
     errors: Record<string, string>;
+    suggestions: Record<string, string[]>;
     kind: string; title: string; ontitle?: () => void; children?: Snippet;
   } = $props();
+  // Without a chosen kind, offer both lists, merged without case-insensitive duplicates.
+  const names = $derived(suggestions[kind] ?? [...new Map([...suggestions.vaccination, ...suggestions.deworming].map((t) => [t.toLowerCase(), t])).values()]);
 </script>
 
 <fieldset class="pp-kind" aria-describedby={errors.kind ? 'kind-error' : undefined}>
@@ -14,7 +17,8 @@
   {#if errors.kind}<span id="kind-error" class="pp-error pp-error-field" role="alert">{errors.kind}</span>{/if}
 </fieldset>
 <label class="pp-field">Name
-  <input name="title" bind:value={title} oninput={ontitle} aria-invalid={!!errors.title} aria-describedby={errors.title ? 'title-error' : undefined} required />
+  <input name="title" list="title-names" bind:value={title} oninput={ontitle} aria-invalid={!!errors.title} aria-describedby={errors.title ? 'title-error' : undefined} required />
+  <datalist id="title-names">{#each names as n (n)}<option value={n}></option>{/each}</datalist>
   {#if errors.title}<span id="title-error" class="pp-error pp-error-field" role="alert">{errors.title}</span>{/if}
 </label>
 {@render children?.()}

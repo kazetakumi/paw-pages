@@ -13,7 +13,7 @@
 <div class="pp-body">
   <form class="pp-form" method="POST" action="?/save">
     {#if errors.form}<p class="pp-error" role="alert">{errors.form}</p>{/if}
-    <RecordFields {v} {errors} bind:kind bind:title />
+    <RecordFields suggestions={data.suggestions} {v} {errors} bind:kind bind:title />
     <div class="pp-form-actions">
       <button class="pp-btn pp-btn-primary">Save changes</button>
       <a class="pp-btn" href="/pets/{data.petId}">Cancel</a>
