@@ -97,6 +97,9 @@ export async function setPassword(cookies: Cookies, password: string) {
   if (!res.ok) return failure(res, 'password update');
 }
 
+/** The signed-in owner's access token. Call after getHandler, which refreshes it. */
+export const accessToken = (cookies: Cookies) => cookies.get(ACCESS);
+
 export async function signOut(cookies: Cookies) {
   const token = cookies.get(ACCESS);
   cookies.delete(ACCESS, opts);

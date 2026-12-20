@@ -1,5 +1,7 @@
 import { fail, redirect, type Actions } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
+import { accessToken } from '#lib/server/session';
+import { deletePhoto, readPhoto, uploadPhoto } from '#lib/server/photos';
 
 const slugify = (name: string) =>
   name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'pet';
@@ -7,7 +9,7 @@ const len = (s: string) => [...s].length;
 const suffix = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 
 export const actions: Actions = {
-  default: async ({ request, locals }) => {
+  default: async ({ request, locals, cookies }) => {
     const handler = locals.handler!;
     const f = await request.formData();
     const s = (k: string) => String(f.get(k) ?? '').trim();
@@ -28,24 +30,42 @@ export const actions: Actions = {
       else if (values.dob < '0001-01-01') errors.dob = 'Enter a real date.';
       else if (values.dob > today) errors.dob = 'Date of birth cannot be in the future.';
     } else if (values.approx) errors.dob = 'Enter a date of birth, or clear "approximate".';
+    const photo = await readPhoto(f.get('photo'));
+    if (photo && 'error' in photo) errors.photo = photo.error;
     if (Object.keys(errors).length) return fail(400, { values, errors });
 
     const insert = () =>
-      asHandler(handler.claims, (tx) => tx`
+      asHandler(handler.claims, async (tx) => (await tx`
         insert into pawpages_pets (handler_id, name, species, breed, sex, date_of_birth, dob_is_approx, slug)
         values (${handler.id}, ${values.name}, ${values.species}, ${values.breed || null}, ${values.sex || null},
-                ${values.dob || null}, ${values.approx}, ${`${slugify(values.name)}-${suffix()}`})`);
+                ${values.dob || null}, ${values.approx}, ${`${slugify(values.name)}-${suffix()}`})
+        returning id`)[0].id as string);
+    let id: string;
     try {
       try {
-        await insert();
+        id = await insert();
       } catch (e) {
         if ((e as { code?: string }).code !== '23505') throw e;
-        await insert(); // slug collision: retry once with a new suffix
+        id = await insert(); // slug collision: retry once with a new suffix
       }
     } catch (e) {
       if ((e as { code?: string }).code === '23514') return fail(400, { values, errors: { dob: 'Date of birth cannot be in the future.' } });
       console.error('add pet failed', e);
       return fail(503, { values, errors: { form: 'The pet could not be saved. Try again.' } });
+    }
+    if (photo && !('error' in photo)) {
+      // The pet is saved already. If the photo fails, send the owner to the photo page to retry.
+      const token = accessToken(cookies)!;
+      const path = await uploadPhoto(token, id, photo);
+      if (path) {
+        try {
+          await asHandler(handler.claims, (tx) => tx`update pawpages_pets set photo_path = ${path} where id = ${id}`);
+        } catch (e) {
+          console.error('save photo path failed', e);
+          await deletePhoto(token, path);
+          redirect(303, `/pets/${id}/photo`);
+        }
+      } else redirect(303, `/pets/${id}/photo`);
     }
     redirect(303, '/');
   }

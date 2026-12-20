@@ -8,7 +8,7 @@
 
 <div class="pp-status"><h1>Add pet</h1></div>
 <div class="pp-body">
-  <form class="pp-form" method="POST">
+  <form class="pp-form" method="POST" enctype="multipart/form-data">
     {#if errors.form}<p class="pp-error" role="alert">{errors.form}</p>{/if}
     <label class="pp-field">Name
       <input name="name" aria-invalid={!!errors.name} aria-describedby={errors.name ? 'name-error' : undefined} value={v?.name ?? ''} required />
@@ -35,6 +35,10 @@
       {#if errors.dob}<span id="dob-error" class="pp-error pp-error-field" role="alert">{errors.dob}</span>{/if}
     </label>
     <label class="pp-check"><input type="checkbox" name="approx" checked={v?.approx ?? false} /> Date of birth is approximate</label>
+    <label class="pp-field">Photo <small>optional</small>
+      <input type="file" name="photo" accept="image/*" aria-invalid={!!errors.photo} aria-describedby={errors.photo ? 'photo-error' : undefined} />
+      {#if errors.photo}<span id="photo-error" class="pp-error pp-error-field" role="alert">{errors.photo}</span>{/if}
+    </label>
     <div class="pp-form-actions">
       <button class="pp-btn pp-btn-primary">Save pet</button>
       <a class="pp-btn" href="/">Cancel</a>
