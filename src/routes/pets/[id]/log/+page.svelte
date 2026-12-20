@@ -20,7 +20,7 @@
 <div class="pp-body">
   <form class="pp-form" method="POST">
     {#if errors.form}<p class="pp-error" role="alert">{errors.form}</p>{/if}
-    <RecordFields v={{ given: v?.given ?? data.today, due: v?.due ?? '', vet: v?.vet ?? '', note: v?.note ?? '' }} {errors} bind:kind bind:title ontitle={retick}>
+    <RecordFields suggestions={data.suggestions} v={{ given: v?.given ?? data.today, due: v?.due ?? '', vet: v?.vet ?? '', note: v?.note ?? '' }} {errors} bind:kind bind:title ontitle={retick}>
     {#each [['vaccination', 'Vaccination'], ['deworming', 'Deworming']] as [k, label] (k)}
     {@const items = data.open.filter((o) => o.kind === k)}
     {#if items.length}

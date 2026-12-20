@@ -1,7 +1,7 @@
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
 import { UUID } from '#lib/server/photos';
-import { readRecord } from '#lib/server/record';
+import { readRecord, suggestionsFor } from '#lib/server/record';
 
 
 const petOf = (claims: { sub: string }, id: string) =>
@@ -18,7 +18,7 @@ export const load: ServerLoad = async ({ locals, params }) => {
     select d.entry_id as id, e.kind, d.title, d.due_on::text as due
     from pawpages_due_items d join pawpages_entries e on e.id = d.entry_id
     where d.pet_id = ${pet.id} and e.kind is not null order by d.due_on`);
-  return { pet: { id: pet.id, name: pet.name }, today: pet.today, open: open.map((o) => ({ id: o.id as string, kind: o.kind as string, title: o.title as string, due: o.due as string })) };
+  return { suggestions: await suggestionsFor(locals.handler!.claims), pet: { id: pet.id, name: pet.name }, today: pet.today, open: open.map((o) => ({ id: o.id as string, kind: o.kind as string, title: o.title as string, due: o.due as string })) };
 };
 
 export const actions: Actions = {
