@@ -1,18 +1,17 @@
 import { redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
 import { signOut } from '#lib/server/session';
-import { age, todayString } from '#lib/age';
+import { age } from '#lib/age';
 
 export const load: ServerLoad = async ({ locals }) => {
   const handler = locals.handler!;
-  const today = todayString();
-  const { name, pets } = await asHandler(handler.claims, async (tx) => {
-    const [row] = await tx`select name from pawpages_handlers where id = ${handler.id}`;
+  const { name, today, pets } = await asHandler(handler.claims, async (tx) => {
+    const [row] = await tx`select name, current_date::text as today from pawpages_handlers where id = ${handler.id}`;
     // date_of_birth is read as text so no time zone can shift it
     const pets = await tx`
       select id, name, date_of_birth::text as dob, dob_is_approx
       from pawpages_pets where archived_at is null order by lower(name), created_at`;
-    return { name: row?.name as string | undefined, pets };
+    return { name: row?.name as string | undefined, today: row?.today as string, pets };
   });
   return {
     name,

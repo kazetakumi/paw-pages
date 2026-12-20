@@ -110,3 +110,7 @@ h1, h2 { font-family: var(--pp-font-display); }
   .pp-desk-only { display: inline-flex; }
   .pp-pets .pp-add { display: none; }
 }
+
+.pp-note { margin: 0; max-width: 32rem; }
+.pp-links { margin: 0; font-size: var(--pp-text-sm); color: var(--pp-ink-soft); }
+.pp-links a { color: var(--pp-ink); }

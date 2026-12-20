@@ -12,4 +12,5 @@
     <label class="pp-field">Password <input name="password" type="password" required autocomplete="current-password" /></label>
     <div class="pp-form-actions"><button class="pp-btn pp-btn-primary">Sign in</button></div>
   </form>
+  <p class="pp-links"><a href="/sign-up">Sign up</a> · <a href="/reset-password">Forgot password?</a></p>
 </div>

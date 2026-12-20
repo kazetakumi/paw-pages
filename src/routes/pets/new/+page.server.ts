@@ -1,9 +1,9 @@
 import { fail, redirect, type Actions } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
-import { todayString } from '#lib/age';
 
 const slugify = (name: string) =>
   name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'pet';
+const len = (s: string) => [...s].length;
 const suffix = () => Math.random().toString(36).slice(2, 8).padEnd(6, '0');
 
 export const actions: Actions = {
@@ -13,17 +13,20 @@ export const actions: Actions = {
     const s = (k: string) => String(f.get(k) ?? '').trim();
     const values = { name: s('name'), species: s('species'), breed: s('breed'), sex: s('sex'), dob: s('dob'), approx: f.get('approx') === 'on' };
 
+    const [{ today }] = await asHandler(handler.claims, (tx) => tx`select current_date::text as today`);
+
     const errors: Record<string, string> = {};
     if (!values.name) errors.name = 'Enter a name.';
-    else if (values.name.length > 60) errors.name = 'Use 60 characters or fewer.';
+    else if (len(values.name) > 60) errors.name = 'Use 60 characters or fewer.';
     if (!values.species) errors.species = 'Enter a species.';
-    else if (values.species.length > 40) errors.species = 'Use 40 characters or fewer.';
-    if (values.breed.length > 60) errors.breed = 'Use 60 characters or fewer.';
+    else if (len(values.species) > 40) errors.species = 'Use 40 characters or fewer.';
+    if (len(values.breed) > 60) errors.breed = 'Use 60 characters or fewer.';
     if (values.sex && values.sex !== 'male' && values.sex !== 'female') errors.sex = 'Choose male, female or leave it empty.';
     if (values.dob) {
       const real = /^\d{4}-\d{2}-\d{2}$/.test(values.dob) && new Date(values.dob + 'T00:00:00Z').toISOString().startsWith(values.dob);
       if (!real) errors.dob = 'Enter a real date.';
-      else if (values.dob > todayString()) errors.dob = 'Date of birth cannot be in the future.';
+      else if (values.dob < '0001-01-01') errors.dob = 'Enter a real date.';
+      else if (values.dob > today) errors.dob = 'Date of birth cannot be in the future.';
     } else if (values.approx) errors.dob = 'Enter a date of birth, or clear "approximate".';
     if (Object.keys(errors).length) return fail(400, { values, errors });
 
@@ -41,6 +44,7 @@ export const actions: Actions = {
       }
     } catch (e) {
       if ((e as { code?: string }).code === '23514') return fail(400, { values, errors: { dob: 'Date of birth cannot be in the future.' } });
+      console.error('add pet failed', e);
       return fail(503, { values, errors: { form: 'The pet could not be saved. Try again.' } });
     }
     redirect(303, '/');
