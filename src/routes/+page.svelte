@@ -41,7 +41,7 @@
   {#if data.due.length}
     <section aria-labelledby="due">
       <h2 class="pp-h2" id="due">Due <small>oldest first</small></h2>
-      <DueList rows={data.due} />
+      <DueList rows={data.due} home />
     </section>
   {/if}
   <section aria-labelledby="pets">

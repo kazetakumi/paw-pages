@@ -43,10 +43,11 @@ export const load: ServerLoad = async ({ locals, params }) => {
 export const actions: Actions = {
   done: async ({ request, locals, params }) => {
     if (!UUID.test(params.id!)) error(404, 'Pet not found');
-    const id = String((await request.formData()).get('id') ?? '');
+    const form = await request.formData();
+    const id = String(form.get('id') ?? '');
     if (UUID.test(id)) await asHandler(locals.handler!.claims, (tx) => tx`
       update pawpages_entries set due_closed_at = now()
       where id = ${id} and pet_id = ${params.id!} and due_on is not null and due_closed_at is null`);
-    redirect(303, `/pets/${params.id}`);
+    redirect(303, form.get('back') === 'home' ? '/' : `/pets/${params.id}`);
   }
 };

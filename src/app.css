@@ -180,3 +180,5 @@ img.pp-photo, .pp-photo-large { object-fit: cover; }
   .pp-rel { font-size: var(--pp-text-sm); }
 }
 .pp-row:has(.pp-pet-link:focus-visible) { box-shadow: var(--pp-focus); }
+.pp-row-when form { margin: 0; }
+.pp-done { position: relative; z-index: 1; min-height: 44px; padding: 0 var(--pp-space-3); margin-top: var(--pp-space-1); font-size: var(--pp-text-xs); }

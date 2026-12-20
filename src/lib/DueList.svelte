@@ -2,7 +2,7 @@
   import { showDate, relative } from '#lib/date';
   import { kinds } from '#lib/kinds';
   import type { DueRow } from '#lib/server/due';
-  let { rows, pet = true }: { rows: DueRow[]; pet?: boolean } = $props();
+  let { rows, pet = true, home = false }: { rows: DueRow[]; pet?: boolean; home?: boolean } = $props();
   const tints = ['', 'slate', 'moss'];
 </script>
 
@@ -14,7 +14,9 @@
         <div class="pp-row-what">{r.title}</div>
         {#if pet || r.kind}<div class="pp-row-who">{#if pet}<a class="pp-pet-link" href="/pets/{r.petId}">{r.petName}</a>{#if r.kind}{' · '}{/if}{/if}{r.kind ? kinds[r.kind] : ''}</div>{/if}
       </div>
-      <div class="pp-row-when"><span class="pp-date">{showDate(r.due)}</span><span class="pp-rel">{relative(r.days)}</span></div>
+      <div class="pp-row-when"><span class="pp-date">{showDate(r.due)}</span><span class="pp-rel">{relative(r.days)}</span>
+        <form method="POST" action="/pets/{r.petId}?/done"><input type="hidden" name="id" value={r.id} />{#if home}<input type="hidden" name="back" value="home" />{/if}<button class="pp-btn pp-done">Mark done</button></form>
+      </div>
     </li>
   {/each}
 </ol>
