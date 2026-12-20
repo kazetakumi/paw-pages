@@ -1,7 +1,7 @@
 import { error, fail, redirect, type Actions, type ServerLoad } from '@sveltejs/kit';
 import { asHandler } from '#lib/server/db';
 import { UUID } from '#lib/server/photos';
-import { readRecord } from '#lib/server/record';
+import { readRecord, suggestionsFor } from '#lib/server/record';
 
 type Rec = { id: string; pet_id: string; kind: string; title: string; given: string; due: string | null; vet: string | null; note: string | null; today: string; pet_name: string };
 
@@ -18,7 +18,7 @@ const recordOf = async (claims: { sub: string }, id: string) => {
 
 export const load: ServerLoad = async ({ locals, params }) => {
   const r = await recordOf(locals.handler!.claims, params.id!);
-  return { id: r.id, petId: r.pet_id, petName: r.pet_name, values: { kind: r.kind, title: r.title, given: r.given, due: r.due ?? '', vet: r.vet ?? '', note: r.note ?? '' } };
+  return { suggestions: await suggestionsFor(locals.handler!.claims), id: r.id, petId: r.pet_id, petName: r.pet_name, values: { kind: r.kind, title: r.title, given: r.given, due: r.due ?? '', vet: r.vet ?? '', note: r.note ?? '' } };
 };
 
 export const actions: Actions = {
