@@ -127,6 +127,7 @@ img.pp-photo, .pp-photo-large { object-fit: cover; }
 .pp-record-name { font-weight: 700; overflow-wrap: anywhere; }
 .pp-record p { margin: var(--pp-space-1) 0 0; font-size: var(--pp-text-sm); color: var(--pp-ink-soft); overflow-wrap: anywhere; white-space: pre-wrap; }
 .pp-kind { display: flex; gap: var(--pp-space-2); flex-wrap: wrap; border: 0; margin: 0; padding: 0; }
+.pp-kind[hidden] { display: none; }
 .pp-kind legend { padding: 0; margin-bottom: var(--pp-space-1); font-size: var(--pp-text-sm); font-weight: 600; }
 .pp-kind label { display: inline-flex; align-items: center; gap: var(--pp-space-2); min-height: var(--pp-tap); padding: 0 var(--pp-space-4); border: 1.5px solid var(--pp-line-strong); border-radius: var(--pp-radius-pill); font-size: var(--pp-text-sm); font-weight: 600; cursor: pointer; }
 .pp-kind input { accent-color: var(--pp-ink); width: 18px; height: 18px; }

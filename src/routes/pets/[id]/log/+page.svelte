@@ -1,18 +1,14 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { showDate } from '#lib/date';
   let { data, form } = $props();
   const v = $derived(form?.values);
   const same = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
-  let title = $state('');
-  let kind = $state('');
-  let ticked = $state<Record<string, boolean>>({});
+  let title = $state(form?.values?.title ?? '');
+  let kind = $state(form?.values?.kind ?? '');
+  let ticked = $state<Record<string, boolean>>(Object.fromEntries(data.open.map((o) => [o.id, form?.close ? form.close.includes(o.id) : same(o.title, title)])));
   let js = $state(false);
-  $effect(() => {
-    js = true;
-    title = form?.values?.title ?? '';
-    kind = form?.values?.kind ?? '';
-    ticked = Object.fromEntries(data.open.map((o) => [o.id, form?.close ? form.close.includes(o.id) : same(o.title, title)]));
-  });
+  onMount(() => { js = true; });
   const retick = () => { for (const o of data.open) ticked[o.id] = same(o.title, title); };
   const errors = $derived<Record<string, string>>(form?.errors ?? {});
 </script>
@@ -33,6 +29,17 @@
       <input name="title" oninput={(e) => { title = e.currentTarget.value; retick(); }} aria-invalid={!!errors.title} aria-describedby={errors.title ? 'title-error' : undefined} value={v?.title ?? ''} required />
       {#if errors.title}<span id="title-error" class="pp-error pp-error-field" role="alert">{errors.title}</span>{/if}
     </label>
+    {#each [['vaccination', 'Vaccination'], ['deworming', 'Deworming']] as [k, label] (k)}
+      {@const items = data.open.filter((o) => o.kind === k)}
+      {#if items.length}
+        <fieldset class="pp-kind" hidden={js && kind !== k}>
+          <legend>Close these {label.toLowerCase()} due dates</legend>
+          {#each items as o (o.id)}
+            <label><input type="checkbox" name="close" value={o.id} checked={js ? ticked[o.id] : form?.close ? form.close.includes(o.id) : false} onchange={(e) => ticked[o.id] = e.currentTarget.checked} /> {o.title} · due {showDate(o.due)}</label>
+          {/each}
+        </fieldset>
+      {/if}
+    {/each}
     <label class="pp-field">Date given
       <input name="given" type="date" aria-invalid={!!errors.given} aria-describedby={errors.given ? 'given-error' : undefined} value={v?.given ?? data.today} required />
       {#if errors.given}<span id="given-error" class="pp-error pp-error-field" role="alert">{errors.given}</span>{/if}
@@ -49,17 +56,6 @@
       <textarea name="note" rows="3" aria-invalid={!!errors.note} aria-describedby={errors.note ? 'note-error' : undefined}>{v?.note ?? ''}</textarea>
       {#if errors.note}<span id="note-error" class="pp-error pp-error-field" role="alert">{errors.note}</span>{/if}
     </label>
-    {#each [['vaccination', 'Vaccination'], ['deworming', 'Deworming']] as [k, label] (k)}
-      {@const items = data.open.filter((o) => o.kind === k)}
-      {#if items.length}
-        <fieldset class="pp-kind" hidden={js && kind !== k}>
-          <legend>Close these {label.toLowerCase()} due dates</legend>
-          {#each items as o (o.id)}
-            <label><input type="checkbox" name="close" value={o.id} checked={js ? ticked[o.id] : form?.close ? form.close.includes(o.id) : false} onchange={(e) => ticked[o.id] = e.currentTarget.checked} /> {o.title} · due {showDate(o.due)}</label>
-          {/each}
-        </fieldset>
-      {/if}
-    {/each}
     <div class="pp-form-actions">
       <button class="pp-btn pp-btn-primary">Save record</button>
       <a class="pp-btn" href="/pets/{data.pet.id}">Cancel</a>
